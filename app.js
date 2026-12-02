@@ -118,6 +118,50 @@ function populateExerciseDatabase(){
 
 }
 
+function filterExercises(){
+
+    const search =
+    document.getElementById(
+        'exerciseSearch'
+    )
+    .value
+    .toLowerCase();
+
+    const selector =
+    document.getElementById(
+        'exerciseSelector'
+    );
+
+    selector.innerHTML='';
+
+    Object.values(
+        exerciseDatabase
+    )
+    .flat()
+    .filter(ex=>
+
+        ex
+        .toLowerCase()
+        .includes(search)
+
+    )
+    .sort()
+    .forEach(ex=>{
+
+        selector.innerHTML += `
+
+        <option>
+
+            ${ex}
+
+        </option>
+
+        `;
+
+    });
+
+}
+
 function nextSplit(){
 const last=db.workouts.at(-1);
 if(!last)return 'Push';
@@ -396,6 +440,7 @@ function generateWorkout(){
     });
 
     initializeRemoveSetButtons();
+    initializeReplaceButtons();
 }
 
 function initializeRemoveSetButtons(){
@@ -418,6 +463,45 @@ function initializeRemoveSetButtons(){
             renumberSets(
                 btn.closest('.sets')
             );
+
+        };
+
+    });
+
+}
+
+function initializeReplaceButtons(){
+
+    document
+    .querySelectorAll(
+        '.replaceExerciseBtn'
+    )
+    .forEach(btn=>{
+
+        btn.onclick=()=>{
+
+            const selected =
+
+            prompt(
+            'Exercise name'
+            );
+
+            if(
+            !selected
+            ) return;
+
+            const title =
+
+            btn
+            .closest(
+             '.exercise-card'
+            )
+            .querySelector(
+             'h3'
+            );
+
+            title.textContent =
+            selected;
 
         };
 
@@ -1061,7 +1145,22 @@ function addExerciseCard(exercise){
 
     card.innerHTML=`
 
+    <div
+    class="exercise-title-row"
+    >
+
     <h3>${exercise}</h3>
+
+    <button
+    class="replaceExerciseBtn"
+    type="button"
+    >
+
+    Replace
+
+    </button>
+
+    </div>
 
     <button
        class="removeExercise"
@@ -1130,8 +1229,12 @@ function addExerciseCard(exercise){
     `;
 
     container.appendChild(
-        card
+      card
     );
+
+    initializeReplaceButtons();
+    initializeRemoveSetButtons();
+
 
 }
 
@@ -1325,6 +1428,37 @@ a.click();
 if('serviceWorker' in navigator){
 navigator.serviceWorker.register('service-worker.js');
 }
+
+document
+.getElementById(
+'exerciseSearch'
+)
+.addEventListener(
+'input',
+filterExercises
+);
+
+document
+.getElementById(
+'addCustomExercise'
+)
+.onclick=()=>{
+
+    const exercise=
+
+    document
+    .getElementById(
+    'customExercise'
+    )
+    .value;
+
+    if(!exercise) return;
+
+    addExerciseCard(
+        exercise
+    );
+
+};
 
 refreshDashboard();
 populateHistoryDropdown();
