@@ -1,4 +1,4 @@
-const CACHE = 'fitness-v8.0';
+const CACHE = 'fitness-v8.1';
 
 self.addEventListener('install', event => {
     self.skipWaiting();
