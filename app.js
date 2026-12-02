@@ -1752,6 +1752,11 @@ function showWorkoutSummary(workout){
 
     });
 
+    const score =
+    calculateWorkoutScore(
+        workout
+    );
+
     summaryContent.innerHTML=`
 
         <div class="summaryStat">
@@ -1786,20 +1791,20 @@ function showWorkoutSummary(workout){
 
         </p>
 
-    `;
+        <p>
 
+        Workout Score:
+
+        ${score}
+
+        </p>
+
+    `;
     const score =
     calculateWorkoutScore(
         workout
     );
-    <p>
-
-    Workout Score:
-
-    ${score}
-
-    </p>
-
+    
     summaryDialog.showModal();
 
 }
