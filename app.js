@@ -1800,10 +1800,6 @@ function showWorkoutSummary(workout){
         </p>
 
     `;
-    const score =
-    calculateWorkoutScore(
-        workout
-    );
     
     summaryDialog.showModal();
 
