@@ -13,6 +13,65 @@ const exerciseStats = {
     oneRMRecords:{}
 };
 
+function calculateLifetimeVolume(){
+
+    let total=0;
+
+    db.workouts.forEach(workout=>{
+
+        workout.exercises.forEach(ex=>{
+
+            total +=
+            ex.volume || 0;
+
+        });
+
+    });
+
+    return total;
+
+}
+
+function calculateWorkoutCount(){
+
+    return db.workouts.length;
+
+}
+
+function estimateWorkoutOneRM(exercise){
+
+    let best=0;
+
+    db.workouts.forEach(workout=>{
+
+        workout.exercises.forEach(ex=>{
+
+            if(ex.name!==exercise)
+                return;
+
+            ex.sets.forEach(set=>{
+
+                const rm=
+                estimate1RM(
+                    set.weight,
+                    set.reps
+                );
+
+                best=Math.max(
+                    best,
+                    rm
+                );
+
+            });
+
+        });
+
+    });
+
+    return best;
+
+}
+
 const exerciseDatabase = {
 
 Chest:[
@@ -749,7 +808,7 @@ document.getElementById(
 
     });
 
-    db.workouts.push({
+    const workout = {
 
         date:
         new Date()
@@ -762,11 +821,23 @@ document.getElementById(
 
         exercises
 
-    });
+    };
+
+    db.workouts.push(
+        workout
+    );
 
     save();
 
     refreshDashboard();
+
+    renderAnalytics();
+
+    renderCalendar();
+
+    showWorkoutSummary(
+        workout
+    );    
     renderCalendar();
     alert(
       'Workout Saved'
@@ -1029,6 +1100,136 @@ function renderPRs(){
         `;
 
     });
+
+}
+
+function renderAnalytics(){
+
+    const panel =
+    document.getElementById(
+        'analyticsPanel'
+    );
+
+    if(!panel) return;
+
+    panel.innerHTML=`
+
+    <div class="analytics-grid">
+
+        <div class="analytics-card">
+
+            <h4>
+            Total Workouts
+            </h4>
+
+            <div class="summaryStat">
+
+            ${calculateWorkoutCount()}
+
+            </div>
+
+        </div>
+
+        <div class="analytics-card">
+
+            <h4>
+            Lifetime Volume
+            </h4>
+
+            <div class="summaryStat">
+
+            ${calculateLifetimeVolume()
+              .toLocaleString()}
+
+            </div>
+
+        </div>
+
+        <div class="analytics-card">
+
+            <h4>
+            Exercises Logged
+            </h4>
+
+            <div class="summaryStat">
+
+            ${Object.keys(
+                db.personalRecords
+            ).length}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+function renderExerciseStats(exercise){
+
+    const panel =
+    document.getElementById(
+        'exerciseStatsPanel'
+    );
+
+    if(!panel) return;
+
+    const weightPR =
+    db.personalRecords[
+        exercise
+    ] || 0;
+
+    const volumePR =
+    db.volumePRs?.[
+        exercise
+    ] || 0;
+
+    const oneRM =
+    estimateWorkoutOneRM(
+        exercise
+    );
+
+    panel.innerHTML=`
+
+    <div class="card">
+
+        <h3>
+
+        ${exercise}
+
+        Stats
+
+        </h3>
+
+        <p>
+
+        Weight PR:
+
+        ${weightPR}
+
+        </p>
+
+        <p>
+
+        Volume PR:
+
+        ${volumePR}
+
+        </p>
+
+        <p>
+
+        Estimated 1RM:
+
+        ${oneRM}
+
+        </p>
+
+    </div>
+
+    `;
 
 }
 
@@ -1352,6 +1553,64 @@ function showExerciseHistory(){
 
     });
 
+    renderExerciseStats(
+        exercise
+    );
+}
+
+function showWorkoutSummary(workout){
+
+    let volume=0;
+    let sets=0;
+
+    workout.exercises.forEach(ex=>{
+
+        volume +=
+        ex.volume || 0;
+
+        sets +=
+        ex.sets.length;
+
+    });
+
+    summaryContent.innerHTML=`
+
+        <div class="summaryStat">
+
+        ${workout.split}
+
+        Day Complete
+
+        </div>
+
+        <p>
+
+        Exercises:
+
+        ${workout.exercises.length}
+
+        </p>
+
+        <p>
+
+        Total Sets:
+
+        ${sets}
+
+        </p>
+
+        <p>
+
+        Total Volume:
+
+        ${volume}
+
+        </p>
+
+    `;
+
+    summaryDialog.showModal();
+
 }
 
 document
@@ -1461,8 +1720,14 @@ document
 };
 
 refreshDashboard();
+
 populateHistoryDropdown();
+
 drawCharts();
+
 renderCalendar();
+
 renderSavedWorkouts();
+
+renderAnalytics();
 populateExerciseDatabase();

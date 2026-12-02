@@ -128,6 +128,16 @@ Create
 <canvas id="weightChart"></canvas>
 <canvas id="volumeChart"></canvas>
 <div id="prList"></div>
+<div class="card">
+
+<h3>Training Analytics</h3>
+
+<div id="analyticsPanel">
+
+</div>
+
+</div>
+
 </section>
 
 <section id="calendar" class="page">
@@ -144,7 +154,7 @@ Create
 
 <div id="historyResults">
 </div>
-
+<div id="exerciseStatsPanel"></div>
 </section>
 
 <section id="settings" class="page">
@@ -170,6 +180,22 @@ Replace Exercise
 
 <button id="confirmReplace">
 Replace
+</button>
+
+</dialog>
+
+<dialog id="summaryDialog">
+
+<h2>Workout Complete</h2>
+
+<div id="summaryContent">
+
+</div>
+
+<button onclick="summaryDialog.close()">
+
+Close
+
 </button>
 
 </dialog>
