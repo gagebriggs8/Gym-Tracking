@@ -1,4 +1,4 @@
-const CACHE='fitness-v3';
+const CACHE='fitness-v7';
 const FILES=[
 './',
 'index.html',
