@@ -76,9 +76,10 @@ const exerciseDatabase = {
 
 Chest:[
 "Bench Press",
-"Incline Bench",
-"Decline Bench",
-"Dumbbell Press",
+"Incline Bench Press",
+"Decline Bench Press",
+"Dumbbell Bench Press",
+"Machine Chest Press",
 "Cable Fly",
 "Pec Deck",
 "Dips"
@@ -90,7 +91,8 @@ Back:[
 "Barbell Row",
 "Cable Row",
 "T Bar Row",
-"Rack Pull"
+"Rack Pull",
+"Chest Supported Row"
 ],
 
 Shoulders:[
@@ -105,7 +107,8 @@ Biceps:[
 "Barbell Curl",
 "Hammer Curl",
 "Preacher Curl",
-"Cable Curl"
+"Cable Curl",
+"Incline Curl"
 ],
 
 Triceps:[
@@ -115,17 +118,129 @@ Triceps:[
 "Overhead Extension"
 ],
 
-Legs:[
+Quads:[
 "Squat",
 "Front Squat",
 "Leg Press",
 "Leg Extension",
+"Split Squat"
+],
+
+Hamstrings:[
+"Romanian Deadlift",
 "Ham Curl",
-"Calf Raise",
-"RDL"
+"Good Morning"
+],
+
+Calves:[
+"Standing Calf Raise",
+"Seated Calf Raise"
 ]
 
 };
+
+const exerciseMuscles = {
+
+"Bench Press":["Chest","Triceps"],
+"Incline Bench Press":["Chest","Shoulders"],
+"Dumbbell Bench Press":["Chest","Triceps"],
+"Machine Chest Press":["Chest"],
+
+"Pull Up":["Back","Biceps"],
+"Lat Pulldown":["Back","Biceps"],
+"Barbell Row":["Back","Biceps"],
+
+"Military Press":["Shoulders","Triceps"],
+"Arnold Press":["Shoulders"],
+
+"Squat":["Quads","Hamstrings"],
+"Front Squat":["Quads"],
+"Leg Press":["Quads"],
+"Romanian Deadlift":["Hamstrings"]
+
+};
+
+function calculateRecovery(){
+
+    const recovery={
+
+        Chest:100,
+        Back:100,
+        Shoulders:100,
+        Biceps:100,
+        Triceps:100,
+        Quads:100,
+        Hamstrings:100
+
+    };
+
+    const lastWorkout =
+    db.workouts.at(-1);
+
+    if(!lastWorkout)
+        return recovery;
+
+    lastWorkout.exercises
+    .forEach(exercise=>{
+
+        const muscles =
+
+        exerciseMuscles[
+            exercise.name
+        ];
+
+        if(!muscles)
+            return;
+
+        muscles.forEach(muscle=>{
+
+            recovery[muscle] =
+
+            Math.max(
+              0,
+              recovery[muscle]-60
+            );
+
+        });
+
+    });
+
+    return recovery;
+
+}
+
+function recommendWorkout(){
+
+    const recovery =
+    calculateRecovery();
+
+    const chest =
+    recovery.Chest;
+
+    const back =
+    recovery.Back;
+
+    const legs =
+    Math.min(
+      recovery.Quads,
+      recovery.Hamstrings
+    );
+
+    if(legs>chest && legs>back){
+
+        return "Legs";
+
+    }
+
+    if(back>chest){
+
+        return "Pull";
+
+    }
+
+    return "Push";
+
+}
 
 const workouts={
 
@@ -1061,10 +1176,74 @@ const calories=db.foods
 .reduce((a,b)=>a+b.calories,0);
 
 caloriesToday.textContent=calories;
-recommendedWorkout.innerHTML=`<h3>${nextSplit()} Day Recommended</h3>`;
+recommendedWorkout.innerHTML=`
+
+<h3>
+
+Recommended:
+
+${recommendWorkout()}
+
+Day
+
+</h3>
+
+`;
+
+const recovery =
+calculateRecovery();
+
+recoveryStatus.innerHTML=`
+
+Chest:
+${recovery.Chest}%
+
+<br>
+
+Back:
+${recovery.Back}%
+
+<br>
+
+Shoulders:
+${recovery.Shoulders}%
+
+<br>
+
+Quads:
+${recovery.Quads}%
+
+<br>
+
+Hamstrings:
+${recovery.Hamstrings}%
+
+`;
+
 renderPRs();
 checkAchievements();
 renderBadges();
+}
+
+function calculateWorkoutScore(workout){
+
+    let score = 0;
+
+    workout.exercises
+    .forEach(ex=>{
+
+        score +=
+        ex.sets.length * 5;
+
+        score +=
+        Math.floor(
+            ex.volume/500
+        );
+
+    });
+
+    return score;
+
 }
 
 function renderPRs(){
@@ -1608,6 +1787,18 @@ function showWorkoutSummary(workout){
         </p>
 
     `;
+
+    const score =
+    calculateWorkoutScore(
+        workout
+    );
+    <p>
+
+    Workout Score:
+
+    ${score}
+
+    </p>
 
     summaryDialog.showModal();
 
