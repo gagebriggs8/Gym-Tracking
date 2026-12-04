@@ -326,3 +326,27 @@ background:#dc2626;
 color:white;
 
 }
+
+#goalProgramming{
+
+line-height:1.8;
+
+font-weight:bold;
+
+}
+
+#adaptiveTargets{
+
+display:grid;
+
+grid-template-columns:
+repeat(
+auto-fit,
+minmax(180px,1fr)
+);
+
+gap:10px;
+
+margin-top:15px;
+
+}

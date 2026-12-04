@@ -1606,6 +1606,59 @@ function estimateDifficulty(workout){
 
 function refreshDashboard(){
 
+    const modifier =
+    getGoalWorkoutModifier();
+
+    document
+    .getElementById(
+    'deloadWarning'
+    )
+    .innerHTML =
+
+    needsDeload()
+
+    ?
+
+    `
+    <div class="history-card">
+
+    ⚠️ Deload Recommended
+
+    Reduce volume
+    for 3-5 days
+
+    </div>
+    `
+
+    :
+
+    '';
+
+    document
+    .getElementById(
+    'goalProgramming'
+    )
+    .innerHTML = `
+
+    Rep Range:
+
+    ${modifier.repRange}
+
+    <br>
+
+    Rest:
+
+    ${modifier.rest}
+    sec
+
+    <br>
+
+    Focus:
+
+    ${modifier.emphasis}
+
+    `;
+
     const lastWorkout =
     db.workouts.at(-1);
 
@@ -1795,6 +1848,69 @@ function goalRecommendation(){
 
 }
 
+function getGoalWorkoutModifier(){
+
+    const goal =
+    db.settings.goalMode;
+
+    const modifiers = {
+
+        strength:{
+
+            repRange:'3-6',
+
+            volumeMultiplier:0.8,
+
+            rest:180,
+
+            emphasis:'Compound'
+
+        },
+
+        hypertrophy:{
+
+            repRange:'8-12',
+
+            volumeMultiplier:1.0,
+
+            rest:90,
+
+            emphasis:'Balanced'
+
+        },
+
+        fatloss:{
+
+            repRange:'10-15',
+
+            volumeMultiplier:1.2,
+
+            rest:60,
+
+            emphasis:'Calories'
+
+        },
+
+        maintenance:{
+
+            repRange:'6-10',
+
+            volumeMultiplier:0.9,
+
+            rest:90,
+
+            emphasis:'Recovery'
+
+        }
+
+    };
+
+    return modifiers[
+        goal
+    ];
+
+}
+
 function weeklyVolumeTargets(){
 
     const goal =
@@ -1828,6 +1944,108 @@ function weeklyVolumeTargets(){
         Legs:16000
 
     };
+
+}
+
+function adaptiveVolumeTarget(){
+
+    const base =
+    weeklyVolumeTargets();
+
+    const recovery =
+    calculateRecovery();
+
+    const result={};
+
+    Object.keys(base)
+    .forEach(group=>{
+
+        const score =
+
+        recovery[group] ||
+        100;
+
+        result[group] =
+
+        Math.round(
+
+            base[group]
+
+            *
+
+            (score/100)
+
+        );
+
+    });
+
+    return result;
+
+}
+
+function renderAdaptiveTargets(){
+
+    const panel =
+
+    document.getElementById(
+        'adaptiveTargets'
+    );
+
+    if(!panel) return;
+
+    const targets =
+    adaptiveVolumeTarget();
+
+    panel.innerHTML='';
+
+    Object.entries(
+        targets
+    )
+    .forEach(entry=>{
+
+        panel.innerHTML += `
+
+        <div
+        class="history-card"
+        >
+
+            <strong>
+
+            ${entry[0]}
+
+            </strong>
+
+            <br>
+
+            Target:
+
+            ${entry[1]}
+
+        </div>
+
+        `;
+
+    });
+
+}
+
+function needsDeload(){
+
+    const recovery =
+    calculateRecovery();
+
+    const lowCount =
+
+    Object.values(
+        recovery
+    )
+
+    .filter(
+        value=>value<40
+    )
+    .length;
+
+    return lowCount >= 3;
 
 }
 
@@ -3451,3 +3669,5 @@ renderFavorites();
 renderRecentExercises();
 
 renderHeatMap();
+
+renderAdaptiveTargets();
