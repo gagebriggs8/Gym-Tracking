@@ -252,3 +252,21 @@ gap:10px;
 margin-top:10px;
 
 }
+
+.exercise-note{
+    width:100%;
+    margin-top:10px;
+}
+
+.pr-popup{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:gold;
+    color:black;
+    padding:15px;
+    border-radius:10px;
+    z-index:9999;
+    font-weight:bold;
+    box-shadow:0 4px 12px rgba(0,0,0,.25);
+}

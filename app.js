@@ -20,6 +20,9 @@ const exerciseStats = {
     oneRMRecords:{}
 };
 
+let workoutStartTime = null;
+
+
 function calculateLifetimeVolume(){
 
     let total=0;
@@ -339,6 +342,36 @@ function recommendWorkout(){
 
 }
 
+function trainingAssistant(){
+
+    const recovery =
+    calculateRecovery();
+
+    const recommendation =
+    recommendWorkout();
+
+    const weakest =
+
+    Object.entries(
+        recovery
+    )
+
+    .sort(
+        (a,b)=>a[1]-b[1]
+    )[0];
+
+    return {
+
+        recommendation,
+
+        recovery,
+
+        weakest
+
+    };
+
+}
+
 function getNextTemplate(split){
 
     const last =
@@ -620,6 +653,13 @@ function getLastExerciseSets(exercise){
 
 function generateWorkout(){
 
+    if(!workoutStartTime){
+
+        workoutStartTime =
+        Date.now();
+
+    }
+
     const split = nextSplit();
 
     const templateName =
@@ -763,6 +803,11 @@ function generateWorkout(){
                 >
             </div>
         </div>
+
+        <textarea
+        class="exercise-note"
+        placeholder="Exercise Notes"
+        ></textarea>
 
         <button class="add-set-btn">
             + Add Set
@@ -1135,6 +1180,14 @@ document.getElementById(
                 set.weight;
 
                 exercisePR=true;
+                showPRPopup(
+
+                `🏆 New PR:
+                ${name}
+                ${set.weight} lbs`
+
+                );
+
             }
 
         });
@@ -1155,16 +1208,15 @@ document.getElementById(
 
     const workout = {
 
-        date:
-        new Date()
-        .toISOString(),
+    date:new Date().toISOString(),
 
-        split:
-        workoutContainer
-        .dataset
-        .split,
+    duration:
+    calculateWorkoutDuration(),
 
-        exercises
+    split:
+    workoutContainer.dataset.split,
+
+    exercises
 
     };
 
@@ -1384,89 +1436,156 @@ function renderBadges(){
 
 }
 
+function estimateDifficulty(workout){
+
+    let score =
+
+    calculateWorkoutScore(
+        workout
+    );
+
+    if(score>100){
+
+        return 'Very Hard';
+
+    }
+
+    if(score>60){
+
+        return 'Moderate';
+
+    }
+
+    return 'Easy';
+
+}
 
 function refreshDashboard(){
-currentWeight.textContent=db.weights.at(-1)?.weight||0;
-workoutCount.textContent=db.workouts.length;
-streak.textContent=
-calculateCurrentStreak();
 
-monthlyVolume.textContent =
-monthlyVolume();
+    const lastWorkout =
+    db.workouts.at(-1);
 
-estimatedTime.textContent =
-estimateWorkoutTime();
+    if(lastWorkout){
 
-bestStreak.textContent=
-longestStreak();
+        document
+        .getElementById(
+            'workoutDuration'
+        )
+        .textContent =
 
-const today=new Date().toDateString();
-const calories=db.foods
-.filter(x=>new Date(x.date).toDateString()===today)
-.reduce((a,b)=>a+b.calories,0);
+        `Duration:
+        ${lastWorkout.duration || 0}
+        min`;
 
-caloriesToday.textContent=calories;
-const nextSplitType =
-recommendWorkout();
+    }
 
-const templateName =
-getNextTemplate(
-    nextSplitType
-);
+    const assistant =
+    trainingAssistant();
 
-recommendedWorkout.innerHTML = `
+    document
+    .getElementById(
+    'trainingAssistant'
+    )
+    .innerHTML = `
 
-<h3>
+    Train:
 
-Recommended:
+    <strong>
 
-${nextSplitType}
+    ${assistant.recommendation}
 
-</h3>
+    </strong>
 
-<div
-class="templateBadge"
->
+    <br>
 
-${templateName}
+    Lowest Recovery:
 
-</div>
+    ${assistant.weakest[0]}
 
-`;
+    (${assistant.weakest[1]}%)
 
-const recovery =
-calculateRecovery();
+    `;
+    currentWeight.textContent=db.weights.at(-1)?.weight||0;
+    workoutCount.textContent=db.workouts.length;
+    streak.textContent=
+    calculateCurrentStreak();
 
-recoveryStatus.innerHTML=`
+    monthlyVolume.textContent =
+    monthlyVolume();
 
-Chest:
-${recovery.Chest}%
+    estimatedTime.textContent =
+    estimateWorkoutTime();
 
-<br>
+    bestStreak.textContent=
+    longestStreak();
 
-Back:
-${recovery.Back}%
+    const today=new Date().toDateString();
+    const calories=db.foods
+    .filter(x=>new Date(x.date).toDateString()===today)
+    .reduce((a,b)=>a+b.calories,0);
 
-<br>
+    caloriesToday.textContent=calories;
+    const nextSplitType =
+    recommendWorkout();
 
-Shoulders:
-${recovery.Shoulders}%
+    const templateName =
+    getNextTemplate(
+        nextSplitType
+    );
 
-<br>
+    recommendedWorkout.innerHTML = `
 
-Quads:
-${recovery.Quads}%
+    <h3>
 
-<br>
+    Recommended:
 
-Hamstrings:
-${recovery.Hamstrings}%
+    ${nextSplitType}
 
-`;
+    </h3>
 
-renderPRs();
-checkAchievements();
-renderBadges();
+    <div
+    class="templateBadge"
+    >
+
+    ${templateName}
+
+    </div>
+
+    `;
+
+    const recovery =
+    calculateRecovery();
+
+    recoveryStatus.innerHTML=`
+
+    Chest:
+    ${recovery.Chest}%
+
+    <br>
+
+    Back:
+    ${recovery.Back}%
+
+    <br>
+
+    Shoulders:
+    ${recovery.Shoulders}%
+
+    <br>
+
+    Quads:
+    ${recovery.Quads}%
+
+    <br>
+
+    Hamstrings:
+    ${recovery.Hamstrings}%
+
+    `;
+
+    renderPRs();
+    checkAchievements();
+    renderBadges();
 }
 
 function calculateWorkoutScore(workout){
@@ -1487,6 +1606,30 @@ function calculateWorkoutScore(workout){
     });
 
     return score;
+
+}
+
+function calculateWorkoutDuration(){
+
+    if(!workoutStartTime){
+
+        return 0;
+
+    }
+
+    return Math.floor(
+
+        (
+            Date.now()
+            -
+            workoutStartTime
+        )
+
+        /
+
+        60000
+
+    );
 
 }
 
@@ -2199,6 +2342,11 @@ function showExerciseHistory(){
 
 function showWorkoutSummary(workout){
 
+    const difficulty =
+    estimateDifficulty(
+        workout
+    );
+
     let volume=0;
     let sets=0;
 
@@ -2248,6 +2396,14 @@ function showWorkoutSummary(workout){
         Total Volume:
 
         ${volume}
+
+        </p>
+
+        <p>
+
+        Difficulty:
+
+        ${difficulty}
 
         </p>
 
@@ -2948,6 +3104,29 @@ function deleteTemplate(id){
     save();
 
     renderTemplates();
+
+}
+
+function showPRPopup(message){
+
+    const popup =
+    document.createElement('div');
+
+    popup.className =
+    'pr-popup';
+
+    popup.textContent =
+    message;
+
+    document.body.appendChild(
+        popup
+    );
+
+    setTimeout(()=>{
+
+        popup.remove();
+
+    },3000);
 
 }
 
