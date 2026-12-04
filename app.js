@@ -9,7 +9,8 @@ badges:[],
 measurements:[],
 
 settings:{
-    goalMode:'hypertrophy'
+    goalMode:'hypertrophy',
+    lastTemplate:null
 }
 };
 
@@ -248,6 +249,39 @@ function recommendWorkout(){
 
 }
 
+function getNextTemplate(split){
+
+    const last =
+
+    db.settings
+    .lastTemplate;
+
+    const options =
+
+    [
+        split+'A',
+        split+'B',
+        split+'C'
+    ];
+
+    if(
+        !last ||
+        !options.includes(last)
+    ){
+
+        return options[0];
+
+    }
+
+    const index =
+    options.indexOf(last);
+
+    return options[
+        (index+1)%options.length
+    ];
+
+}
+
 const workouts={
 
 Push:[
@@ -262,6 +296,82 @@ Legs:[
 ['Squat','Leg Press','Romanian Deadlift','Leg Curl','Calf Raise'],
 ['Front Squat','Bulgarian Split Squat','Leg Extension','Ham Curl','Seated Calf Raise']
 ]
+};
+
+const workoutTemplates = {
+
+PushA:[
+"Bench Press",
+"Incline Bench Press",
+"Shoulder Press",
+"Lateral Raise",
+"Pushdown"
+],
+
+PushB:[
+"Dumbbell Bench Press",
+"Machine Chest Press",
+"Arnold Press",
+"Cable Fly",
+"Skull Crusher"
+],
+
+PushC:[
+"Weighted Dip",
+"Incline Bench Press",
+"Machine Shoulder Press",
+"Lateral Raise",
+"Overhead Extension"
+],
+
+PullA:[
+"Pull Up",
+"Barbell Row",
+"Lat Pulldown",
+"Hammer Curl",
+"Cable Curl"
+],
+
+PullB:[
+"Chest Supported Row",
+"Cable Row",
+"Pull Up",
+"EZ Curl",
+"Hammer Curl"
+],
+
+PullC:[
+"Rack Pull",
+"Lat Pulldown",
+"Barbell Row",
+"Preacher Curl",
+"Incline Curl"
+],
+
+LegsA:[
+"Squat",
+"Romanian Deadlift",
+"Leg Press",
+"Hamstring Curl",
+"Standing Calf Raise"
+],
+
+LegsB:[
+"Front Squat",
+"Hack Squat",
+"Leg Extension",
+"Ham Curl",
+"Seated Calf Raise"
+],
+
+LegsC:[
+"Bulgarian Split Squat",
+"Romanian Deadlift",
+"Leg Press",
+"Leg Extension",
+"Standing Calf Raise"
+]
+
 };
 
 function save(){
@@ -422,11 +532,20 @@ function generateWorkout(){
 
     const split = nextSplit();
 
+    const templateName =
+    getNextTemplate(
+        split
+    );
+
     const template =
-    workouts[split][
-      Math.floor(Math.random()*
-      workouts[split].length)
+    workoutTemplates[
+        templateName
     ];
+
+    db.settings.lastTemplate =
+    templateName;
+
+    save();
 
     const container =
     document.getElementById(
@@ -444,6 +563,11 @@ function generateWorkout(){
 
         const suggestion =
         suggestedWeight(exercise);
+
+        const status =
+        progressionIndicator(
+            exercise
+        );
 
         const previousSets =
         getLastExerciseSets(exercise);
@@ -465,6 +589,16 @@ function generateWorkout(){
 
             Previous:
             ${history}
+
+        </div>
+
+        <div
+        class="previous-performance"
+        >
+
+        Status:
+
+        ${status}
 
         </div>
 
@@ -1182,17 +1316,31 @@ const calories=db.foods
 .reduce((a,b)=>a+b.calories,0);
 
 caloriesToday.textContent=calories;
-recommendedWorkout.innerHTML=`
+const nextSplitType =
+recommendWorkout();
+
+const templateName =
+getNextTemplate(
+    nextSplitType
+);
+
+recommendedWorkout.innerHTML = `
 
 <h3>
 
 Recommended:
 
-${recommendWorkout()}
-
-Day
+${nextSplitType}
 
 </h3>
+
+<div
+class="templateBadge"
+>
+
+${templateName}
+
+</div>
 
 `;
 
@@ -1345,6 +1493,82 @@ function renderAnalytics(){
             </div>
 
         </div>
+
+    </div>
+
+    `;
+
+}
+
+function renderProgressionStats(){
+
+    const panel =
+
+    document.getElementById(
+        'analyticsPanel'
+    );
+
+    if(!panel) return;
+
+    let increase=0;
+
+    let maintain=0;
+
+    let deload=0;
+
+    Object.keys(
+        db.personalRecords
+    )
+    .forEach(exercise=>{
+
+        const state =
+
+        progressionIndicator(
+            exercise
+        );
+
+        if(
+            state.includes(
+                'Increase'
+            )
+        ) increase++;
+
+        if(
+            state.includes(
+                'Maintain'
+            )
+        ) maintain++;
+
+        if(
+            state.includes(
+                'Deload'
+            )
+        ) deload++;
+
+    });
+
+    panel.innerHTML += `
+
+    <div class="analytics-card">
+
+        <h4>
+        Progression
+        </h4>
+
+        <p>
+        Increase:
+        ${increase}
+        </p>
+
+        <p>
+        Maintain:
+        ${maintain}
+        </p>
+
+        <p>
+        Deload:
+        ${deload}
+        </p>
 
     </div>
 
@@ -1863,6 +2087,52 @@ function suggestedWeight(exercise){
 
 }
 
+function progressionIndicator(
+exercise
+){
+
+    const previous =
+    getLastExerciseSets(
+        exercise
+    );
+
+    if(!previous){
+
+        return "🆕 New";
+
+    }
+
+    const avg =
+
+    previous.reduce(
+        (sum,set)=>
+
+        sum+
+        Number(set.reps),
+
+        0
+    )
+
+    /
+
+    previous.length;
+
+    if(avg>=10){
+
+        return "🟢 Increase";
+
+    }
+
+    if(avg>=8){
+
+        return "🟡 Maintain";
+
+    }
+
+    return "🔴 Deload";
+
+}
+
 document.querySelectorAll('nav button').forEach(btn=>{
 btn.addEventListener('click',()=>{
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -2202,4 +2472,6 @@ renderCalendar();
 renderSavedWorkouts();
 
 renderAnalytics();
+
+renderProgressionStats();
 populateExerciseDatabase();

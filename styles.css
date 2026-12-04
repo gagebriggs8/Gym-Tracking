@@ -177,3 +177,21 @@ line-height:1.8;
 font-weight:bold;
 
 }
+
+.templateBadge{
+
+background:#2563eb;
+
+color:white;
+
+padding:6px 10px;
+
+border-radius:8px;
+
+font-size:.8rem;
+
+display:inline-block;
+
+margin-bottom:10px;
+
+}
