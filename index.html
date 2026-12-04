@@ -24,6 +24,9 @@
 <button data-page="measurements">
 Measurements
 </button>
+<button data-page="templates">
+Templates
+</button>
 <button data-page="history">History</button>
 </nav>
 
@@ -209,7 +212,32 @@ Create
 </div>
 <div id="exerciseStatsPanel"></div>
 </section>
+<section id="templates" class="page">
 
+<h2>Workout Templates</h2>
+
+<input
+id="templateName"
+placeholder="Template Name"
+>
+
+<textarea
+id="templateExercises"
+placeholder="One exercise per line"
+rows="10"
+></textarea>
+
+<button id="saveTemplate">
+
+Save Template
+
+</button>
+
+<div id="templateList">
+
+</div>
+
+</section>
 <section id="settings" class="page">
 <h2>Settings</h2>
 <input id="bodyWeight" type="number" placeholder="Weight">

@@ -5,7 +5,7 @@ weights:[],
 personalRecords:{},
 volumePRs:{},
 badges:[],
-
+templates:[],
 measurements:[],
 
 settings:{
@@ -2690,6 +2690,267 @@ function renderMeasurements(){
 
 }
 
+document
+.getElementById(
+'saveTemplate'
+)
+.onclick=()=>{
+
+    const name=
+
+    templateName.value
+    .trim();
+
+    const exercises=
+
+    templateExercises.value
+    .split('\n')
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+    if(
+        !name ||
+        exercises.length===0
+    ){
+        return;
+    }
+
+    db.templates.push({
+
+        id:
+        Date.now(),
+
+        name,
+
+        exercises
+
+    });
+
+    save();
+
+    renderTemplates();
+
+    templateName.value='';
+
+    templateExercises.value='';
+
+};
+
+function renderTemplates(){
+
+    const container=
+
+    document.getElementById(
+        'templateList'
+    );
+
+    if(!container)
+        return;
+
+    container.innerHTML='';
+
+    db.templates.forEach(
+        template=>{
+
+        container.innerHTML += `
+
+        <div
+        class="template-card"
+        >
+
+            <h3>
+
+            ${template.name}
+
+            </h3>
+
+            <pre>
+
+${template.exercises.join('\n')}
+
+            </pre>
+
+            <div
+            class="template-actions"
+            >
+
+                <button
+                onclick="
+                loadTemplate(
+                    ${template.id}
+                )
+                "
+                >
+
+                Use
+
+                </button>
+
+                <button
+                onclick="
+                deleteTemplate(
+                    ${template.id}
+                )
+                "
+                >
+
+                Delete
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+}
+
+function installDefaults(){
+
+    if(
+        db.templates.length
+    ){
+        return;
+    }
+
+    db.templates.push(
+
+        {
+
+            id:1,
+
+            name:'Upper A',
+
+            exercises:[
+
+                'Bench Press',
+
+                'Barbell Row',
+
+                'Military Press',
+
+                'Lat Pulldown',
+
+                'Barbell Curl'
+
+            ]
+
+        },
+
+        {
+
+            id:2,
+
+            name:'Lower A',
+
+            exercises:[
+
+                'Squat',
+
+                'Romanian Deadlift',
+
+                'Leg Press',
+
+                'Ham Curl',
+
+                'Standing Calf Raise'
+
+            ]
+
+        },
+
+        {
+
+            id:3,
+
+            name:'Powerlifting',
+
+            exercises:[
+
+                'Squat',
+
+                'Bench Press',
+
+                'Deadlift'
+
+            ]
+
+        }
+
+    );
+
+    save();
+
+}
+
+function loadTemplate(id){
+
+    const template=
+
+    db.templates.find(
+        t=>t.id===id
+    );
+
+    if(!template)
+        return;
+
+    workoutContainer.innerHTML='';
+
+    template.exercises
+    .forEach(
+        exercise=>{
+
+        addExerciseCard(
+            exercise
+        );
+
+    });
+
+    document
+    .querySelectorAll(
+        '.page'
+    )
+    .forEach(
+        p=>p.classList.remove(
+            'active'
+        )
+    );
+
+    document
+    .getElementById(
+        'workout'
+    )
+    .classList.add(
+        'active'
+    );
+
+}
+
+function deleteTemplate(id){
+
+    if(
+        !confirm(
+            'Delete Template?'
+        )
+    ){
+        return;
+    }
+
+    db.templates=
+
+    db.templates.filter(
+        t=>t.id!==id
+    );
+
+    save();
+
+    renderTemplates();
+
+}
+
 renderMeasurements();
 refreshDashboard();
 
@@ -2707,3 +2968,6 @@ renderAnalytics();
 renderMuscleVolume();
 renderProgressionStats();
 populateExerciseDatabase();
+installDefaults();
+
+renderTemplates();
