@@ -82,6 +82,20 @@ Training Assistant
 
 </div>
 
+<div class="card">
+
+<h3>
+
+Last Workout
+
+</h3>
+
+<div id="lastWorkoutComparison">
+
+</div>
+
+</div>
+
 <div id="deloadWarning">
 
 </div>
@@ -191,6 +205,29 @@ Duration: 0 min
 Difficulty: -
 </div>
 
+<div class="card">
+
+<h3>Plate Calculator</h3>
+
+<input
+id="targetWeight"
+type="number"
+placeholder="Target Weight"
+>
+
+<button
+id="calculatePlates"
+>
+
+Calculate
+
+</button>
+
+<div id="plateResults">
+</div>
+
+</div>
+
 </div>
 <button id="addExerciseBtn">
 + Add Exercise
@@ -228,7 +265,12 @@ Create
 <select id="exerciseSelector">
 
 </select>
-<button id="saveWorkout">Save Workout</button>
+<button
+id="saveWorkout"
+class="sticky-save"
+>
+Save Workout
+</button>
 </section>
 
 <section id="nutrition" class="page">

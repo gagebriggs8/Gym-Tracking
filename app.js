@@ -740,8 +740,22 @@ function generateWorkout(){
 
         card.innerHTML=`
 
+        <div
+        class="exercise-header"
+        >
+
         <h3>${exercise}</h3>
 
+        <button
+        class="toggleExercise"
+        type="button"
+        >
+
+        ▼
+
+        </button>
+
+        </div>
         <button class="removeExerciseBtn">
         Remove Exercise
         </button>
@@ -921,6 +935,15 @@ function generateWorkout(){
 
     initializeRemoveSetButtons();
     initializeReplaceButtons();
+    initializeExerciseCollapse();
+}
+
+function markExerciseComplete(card){
+
+    card.classList.add(
+        'completed-exercise'
+    );
+
 }
 
 function initializeRemoveSetButtons(){
@@ -988,6 +1011,39 @@ function initializeReplaceButtons(){
     });
 
 }
+
+function initializeExerciseCollapse(){
+
+    document
+    .querySelectorAll(
+        '.toggleExercise'
+    )
+    .forEach(btn=>{
+
+        btn.onclick=()=>{
+
+            const card =
+
+            btn.closest(
+                '.exercise-card'
+            );
+
+            const content =
+
+            card.querySelector(
+                '.sets'
+            );
+
+            content.classList.toggle(
+                'collapsed'
+            );
+
+        };
+
+    });
+
+}
+
 
 function renumberSets(container){
 
@@ -1252,6 +1308,11 @@ document.getElementById(
         db.recentExercises
         .slice(0,20);
 
+        markExerciseComplete(
+            card
+        );
+
+
     });
 
     const workout = {
@@ -1289,6 +1350,80 @@ document.getElementById(
     );
 
 };
+
+document
+.getElementById(
+'calculatePlates'
+)
+.onclick=()=>{
+
+    const weight =
+
+    Number(
+        targetWeight.value
+    );
+
+    const perSide =
+
+    (weight-45)/2;
+
+    plateResults.innerHTML =
+
+    `Load
+
+    ${perSide}
+
+    lbs
+
+    per side`;
+
+};
+
+function renderLastWorkoutComparison(){
+
+    const panel =
+
+    document.getElementById(
+        'lastWorkoutComparison'
+    );
+
+    if(!panel)
+        return;
+
+    const last =
+
+    db.workouts.at(-1);
+
+    if(!last){
+
+        panel.innerHTML =
+        'No Workouts Yet';
+
+        return;
+
+    }
+
+    panel.innerHTML = `
+
+        ${last.split}
+
+        <br>
+
+        Exercises:
+
+        ${last.exercises.length}
+
+        <br>
+
+        Duration:
+
+        ${last.duration || 0}
+
+        min
+
+    `;
+
+}
 
 function renderRecentExercises(){
 
@@ -1819,6 +1954,7 @@ function refreshDashboard(){
     renderFavorites();
     renderRecentExercises();
     renderHeatMap();
+    renderLastWorkoutComparison();
 }
 
 function goalRecommendation(){
@@ -2997,6 +3133,7 @@ function addExerciseCard(exercise){
     <button class="add-set-btn">
 
        + Add Set
+       startRestTimer(90);
 
     </button>
 
