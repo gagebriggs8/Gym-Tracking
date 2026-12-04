@@ -21,11 +21,49 @@
 <button data-page="progress">Progress</button>
 <button data-page="calendar">Calendar</button>
 <button data-page="settings">Settings</button>
+<button data-page="measurements">
+Measurements
+</button>
 <button data-page="history">History</button>
 </nav>
 
 <section id="dashboard" class="page active">
 <h2>Today's Workout</h2>
+<div class="card">
+
+    <h3>Workout Timer</h3>
+
+    <div id="workoutTimerDisplay">
+        00:00
+    </div>
+
+    <button id="startWorkoutTimer">
+        Start Timer
+    </button>
+
+</div>
+
+<div class="card">
+
+    <h3>Rest Timer</h3>
+
+    <div id="restTimerDisplay">
+        00:00
+    </div>
+
+    <button id="startRest60">
+        60 Sec
+    </button>
+
+    <button id="startRest90">
+        90 Sec
+    </button>
+
+    <button id="startRest120">
+        120 Sec
+    </button>
+
+</div>
 <div id="recommendedWorkout"></div>
 <div class="card">
 
@@ -172,12 +210,85 @@ Create
 <section id="settings" class="page">
 <h2>Settings</h2>
 <input id="bodyWeight" type="number" placeholder="Weight">
+<div class="card">
+
+<h3>Goal Mode</h3>
+
+<select id="goalMode">
+
+    <option value="strength">
+        Strength
+    </option>
+
+    <option value="hypertrophy">
+        Hypertrophy
+    </option>
+
+    <option value="fatloss">
+        Fat Loss
+    </option>
+
+    <option value="maintenance">
+        Maintenance
+    </option>
+
+</select>
+
+<button id="saveGoalMode">
+    Save Goal
+</button>
+
+</div>
 <button id="saveWeight">Save Weight</button>
 <button id="exportData">Export Data</button>
 <input type="file" id="importDataFile">
 <button id="importData">Import Data</button>
 </section>
+<section id="measurements" class="page">
 
+<h2>Body Measurements</h2>
+
+<input
+id="waistMeasurement"
+placeholder="Waist"
+type="number"
+>
+
+<input
+id="chestMeasurement"
+placeholder="Chest"
+type="number"
+>
+
+<input
+id="armMeasurement"
+placeholder="Arms"
+type="number"
+>
+
+<input
+id="thighMeasurement"
+placeholder="Thighs"
+type="number"
+>
+
+<input
+id="bodyFat"
+placeholder="Body Fat %"
+type="number"
+>
+
+<button id="saveMeasurements">
+
+Save Measurements
+
+</button>
+
+<div id="measurementHistory">
+
+</div>
+
+</section>
 <script src="app.js?v=8.1"></script>
 
 <dialog id="replaceDialog">

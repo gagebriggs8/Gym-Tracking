@@ -4,7 +4,13 @@ foods:[],
 weights:[],
 personalRecords:{},
 volumePRs:{},
-badges:[]
+badges:[],
+
+measurements:[],
+
+settings:{
+    goalMode:'hypertrophy'
+}
 };
 
 const exerciseStats = {
@@ -1911,6 +1917,280 @@ document
 
 };
 
+let workoutTimer;
+
+let workoutStart;
+
+function startWorkoutTimer(){
+
+    workoutStart =
+    Date.now();
+
+    clearInterval(
+        workoutTimer
+    );
+
+    workoutTimer =
+    setInterval(()=>{
+
+        const seconds =
+
+        Math.floor(
+
+            (
+                Date.now()
+                -
+                workoutStart
+            ) / 1000
+
+        );
+
+        const mins =
+        Math.floor(
+            seconds/60
+        );
+
+        const secs =
+        seconds%60;
+
+        document
+        .getElementById(
+            'workoutTimerDisplay'
+        )
+        .textContent =
+
+        String(mins)
+        .padStart(2,'0')
+
+        +
+
+        ':'
+
+        +
+
+        String(secs)
+        .padStart(2,'0');
+
+    },1000);
+
+}
+
+function startRestTimer(seconds){
+
+    let remaining =
+    seconds;
+
+    const display =
+    document.getElementById(
+        'restTimerDisplay'
+    );
+
+    const interval =
+    setInterval(()=>{
+
+        const mins =
+        Math.floor(
+            remaining/60
+        );
+
+        const secs =
+        remaining%60;
+
+        display.textContent=
+
+        String(mins)
+        .padStart(2,'0')
+
+        +
+
+        ':'
+
+        +
+
+        String(secs)
+        .padStart(2,'0');
+
+        remaining--;
+
+        if(remaining<0){
+
+            clearInterval(
+                interval
+            );
+
+            alert(
+                'Rest Complete'
+            );
+
+        }
+
+    },1000);
+
+}
+
+document
+.getElementById(
+'startWorkoutTimer'
+)
+.onclick=
+startWorkoutTimer;
+
+document
+.getElementById(
+'startRest60'
+)
+.onclick=()=>{
+
+    startRestTimer(60);
+
+};
+
+document
+.getElementById(
+'startRest90'
+)
+.onclick=()=>{
+
+    startRestTimer(90);
+
+};
+
+document
+.getElementById(
+'startRest120'
+)
+.onclick=()=>{
+
+    startRestTimer(120);
+
+};
+
+document
+.getElementById(
+'saveGoalMode'
+)
+.onclick=()=>{
+
+    db.settings.goalMode =
+
+    document
+    .getElementById(
+        'goalMode'
+    )
+    .value;
+
+    save();
+
+};
+
+document
+.getElementById(
+'saveMeasurements'
+)
+.onclick=()=>{
+
+    db.measurements.push({
+
+        date:
+        new Date()
+        .toISOString(),
+
+        waist:
+        Number(
+        waistMeasurement.value
+        ),
+
+        chest:
+        Number(
+        chestMeasurement.value
+        ),
+
+        arms:
+        Number(
+        armMeasurement.value
+        ),
+
+        thighs:
+        Number(
+        thighMeasurement.value
+        ),
+
+        bodyFat:
+        Number(
+        bodyFat.value
+        )
+
+    });
+
+    save();
+
+    renderMeasurements();
+
+};
+
+function renderMeasurements(){
+
+    const container =
+
+    document.getElementById(
+        'measurementHistory'
+    );
+
+    if(!container) return;
+
+    container.innerHTML='';
+
+    db.measurements
+    .slice()
+    .reverse()
+    .forEach(measurement=>{
+
+        container.innerHTML += `
+
+        <div class="history-card">
+
+            <strong>
+
+            ${new Date(
+                measurement.date
+            ).toLocaleDateString()}
+
+            </strong>
+
+            <br>
+
+            Waist:
+            ${measurement.waist}
+
+            <br>
+
+            Chest:
+            ${measurement.chest}
+
+            <br>
+
+            Arms:
+            ${measurement.arms}
+
+            <br>
+
+            Thighs:
+            ${measurement.thighs}
+
+            <br>
+
+            Body Fat:
+            ${measurement.bodyFat}%
+
+        </div>
+
+        `;
+
+    });
+
+}
+
+renderMeasurements();
 refreshDashboard();
 
 populateHistoryDropdown();
