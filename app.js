@@ -12,7 +12,9 @@ recentExercises:[],
 
 settings:{
     goalMode:'hypertrophy',
-    lastTemplate:null
+    lastTemplate:null,
+    calorieGoal:2500,
+    proteinGoal:200
 }
 };
 
@@ -404,6 +406,238 @@ function getNextTemplate(split){
     return options[
         (index+1)%options.length
     ];
+
+}
+
+document
+.getElementById(
+'saveNutritionGoals'
+)
+.onclick=()=>{
+
+    db.settings.calorieGoal =
+
+    Number(
+        calorieGoal.value
+    );
+
+    db.settings.proteinGoal =
+
+    Number(
+        proteinGoal.value
+    );
+
+    save();
+
+    renderNutritionGoals();
+
+};
+
+function dailyNutrition(){
+
+    const today =
+
+    new Date()
+    .toDateString();
+
+    const foods =
+
+    db.foods.filter(
+        food=>
+
+        new Date(
+            food.date
+        )
+        .toDateString()
+
+        ===
+
+        today
+
+    );
+
+    return {
+
+        calories:
+
+        foods.reduce(
+            (a,b)=>
+            a+b.calories,
+            0
+        ),
+
+        protein:
+
+        foods.reduce(
+            (a,b)=>
+            a+b.protein,
+            0
+        ),
+
+        carbs:
+
+        foods.reduce(
+            (a,b)=>
+            a+b.carbs,
+            0
+        ),
+
+        fat:
+
+        foods.reduce(
+            (a,b)=>
+            a+b.fat,
+            0
+        )
+
+    };
+
+}
+
+function renderNutritionGoals(){
+
+    const panel =
+
+    document.getElementById(
+        'nutritionProgress'
+    );
+
+    if(!panel)
+        return;
+
+    const totals =
+    dailyNutrition();
+
+    const caloriePercent =
+
+    Math.round(
+
+        (totals.calories/
+
+        db.settings
+        .calorieGoal)
+
+        *100
+
+    );
+
+    const pro*einPercent =
+
+    Math.round(
+
+   *    (totals.protein/
+
+        db.s*ttings
+        .proteinGoal)
+
+    *   *100
+
+    );
+
+    panel.innerHT*L = `
+
+    Calories:
+
+    ${totals*calories}
+
+    /
+
+    ${db.setting*.calorieGoal}
+
+    (${caloriePerce*t}%)
+
+    <br><br>
+
+    Protein:
+
+*   ${totals.protein}g
+
+    /
+
+    *{db.settings.proteinGoal}g
+
+    ($*proteinPercent}%)
+
+    <br><br>
+
+ *  Carbs:
+
+    ${totals.carbs}g
+
+  * <br>
+
+    Fat:
+
+    ${totals.fat}*
+
+    `;
+
+}
+
+function nutritionScore(){
+
+    const totals =
+    dailyNutr*tion();
+
+    const calories =
+
+   *Math.min(
+
+        100,
+
+        M*th.round(
+
+            (
+         *      totals.calories
+
+           *    /
+
+                db.settings*                .calorieGoal
+
+    *       )
+
+            *100
+
+      * )
+
+    );
+
+    const protein =
+
+ *  Math.min(
+
+        100,
+
+       *Math.round(
+
+            (
+       *        totals.protein
+
+          *     /
+
+                db.setting*
+                .proteinGoal
+
+   *        )
+
+            *100
+
+     *  )
+
+    );
+
+    return Math.round*
+
+        (
+
+            calories+*
+            protein
+
+        )
+
+ *      /2
+
+    );
 
 }
 
@@ -1739,7 +1973,41 @@ function estimateDifficulty(workout){
 
 }
 
+function weightForecast(){
+
+    i*(
+        db.weights.length < 2
+  * ){
+        return null;
+    }
+
+  * const first =
+    db.weights[0].w*ight;
+
+    const latest =
+
+    db.weights.at(-1)
+    .weight;
+
+    const difference =
+
+    latest-first;
+
+    return difference;
+
+}
+
 function refreshDashboard(){
+
+    document
+    *getElementById(
+    'nutritionScore'
+    )*.innerHTML =
+
+    nutritionScore()
+
+    +
+    *'%';
 
     const modifier =
     getGoalWorkoutModifier();
@@ -2486,6 +2754,23 @@ function renderPRDashboard(){
 }
 
 function renderReports(){
+
+    const trend =
+    weightForecast();
+
+    weightForecastPanel.innerHTML = `
+
+    <div class="card">
+
+    Weight Trend:
+
+    ${trend ?? 0}
+
+    lbs
+
+    </div>
+
+    `;
 
     const weekly =
     generateWeeklyReport();

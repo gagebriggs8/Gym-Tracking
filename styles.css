@@ -398,3 +398,19 @@ cursor:pointer;
 display:none;
 
 }
+
+#nutritionProgress{
+
+line-height:1.8;
+
+font-weight:bold;
+
+}
+
+#nutritionScore{
+
+font-size:2rem;
+
+font-weight:bold;
+
+}
