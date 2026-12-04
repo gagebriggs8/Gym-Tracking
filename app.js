@@ -7,6 +7,8 @@ volumePRs:{},
 badges:[],
 templates:[],
 measurements:[],
+favorites:[],
+recentExercises:[],
 
 settings:{
     goalMode:'hypertrophy',
@@ -600,6 +602,35 @@ function calculateVolume(sets){
     });
 
     return volume;
+}
+
+function toggleFavorite(exercise){
+
+    const index =
+
+    db.favorites.indexOf(
+        exercise
+    );
+
+    if(index===-1){
+
+        db.favorites.push(
+            exercise
+        );
+
+    }else{
+
+        db.favorites.splice(
+            index,
+            1
+        );
+
+    }
+
+    save();
+
+    renderFavorites();
+
 }
 
 function lastExercisePerformance(exercise){
@@ -1204,6 +1235,23 @@ document.getElementById(
 
         });
 
+        if(
+            !db.recentExercises.includes(
+                name
+            )
+        ){
+
+            db.recentExercises.unshift(
+                name
+            );
+
+        }
+
+        db.recentExercises =
+
+        db.recentExercises
+        .slice(0,20);
+
     });
 
     const workout = {
@@ -1241,6 +1289,102 @@ document.getElementById(
     );
 
 };
+
+function renderRecentExercises(){
+
+    const panel =
+
+    document.getElementById(
+        'recentExercisesPanel'
+    );
+
+    if(!panel)
+        return;
+
+    panel.innerHTML='';
+
+    db.recentExercises.forEach(
+        exercise=>{
+
+        panel.innerHTML += `
+
+        <span
+        class="quick-exercise"
+        onclick="
+        addExerciseCard(
+            '${exercise}'
+        )
+        "
+        >
+
+        ${exercise}
+
+        </span>
+
+        `;
+
+    });
+
+}
+
+function renderHeatMap(){
+
+    const panel =
+
+    document.getElementById(
+        'muscleHeatMap'
+    );
+
+    if(!panel)
+        return;
+
+    const recovery =
+    calculateRecovery();
+
+    panel.innerHTML='';
+
+    Object.entries(
+        recovery
+    ).forEach(entry=>{
+
+        let className =
+
+        'heat-good';
+
+        if(entry[1]<80){
+
+            className='heat-medium';
+
+        }
+
+        if(entry[1]<50){
+
+            className='heat-bad';
+
+        }
+
+        panel.innerHTML += `
+
+        <div
+        class="
+        history-card
+        ${className}
+        "
+        >
+
+        ${entry[0]}
+
+        <br>
+
+        ${entry[1]}%
+
+        </div>
+
+        `;
+
+    });
+
+}
 
 document.getElementById('addFood').onclick=()=>{
 const item={
@@ -1618,6 +1762,9 @@ function refreshDashboard(){
     renderPRs();
     checkAchievements();
     renderBadges();
+    renderFavorites();
+    renderRecentExercises();
+    renderHeatMap();
 }
 
 function goalRecommendation(){
@@ -2228,8 +2375,24 @@ function addExerciseCard(exercise){
     class="exercise-title-row"
     >
 
-    <h3>${exercise}</h3>
+    <h3>
 
+    ${exercise}
+
+    <button
+    type="button"
+    onclick="
+    toggleFavorite(
+    '${exercise}'
+    )
+    "
+    >
+
+    ⭐
+
+    </button>
+
+    </h3>
     <button
     class="replaceExerciseBtn"
     type="button"
@@ -2314,6 +2477,43 @@ function addExerciseCard(exercise){
     initializeReplaceButtons();
     initializeRemoveSetButtons();
 
+
+}
+
+function renderFavorites(){
+
+    const panel =
+
+    document.getElementById(
+        'favoriteExercises'
+    );
+
+    if(!panel)
+        return;
+
+    panel.innerHTML='';
+
+    db.favorites.forEach(
+        exercise=>{
+
+        panel.innerHTML += `
+
+        <span
+        class="quick-exercise"
+        onclick="
+        addExerciseCard(
+            '${exercise}'
+        )
+        "
+        >
+
+        ${exercise}
+
+        </span>
+
+        `;
+
+    });
 
 }
 
@@ -3246,3 +3446,8 @@ populateExerciseDatabase();
 installDefaults();
 
 renderTemplates();
+renderFavorites();
+
+renderRecentExercises();
+
+renderHeatMap();
