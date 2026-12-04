@@ -1484,6 +1484,38 @@ function refreshDashboard(){
 
     document
     .getElementById(
+    'goalRecommendation'
+    )
+    .textContent =
+
+    goalRecommendation();
+
+    const targets =
+    weeklyVolumeTargets();
+
+    document
+    .getElementById(
+    'volumeTargets'
+    )
+    .innerHTML = `
+
+    Chest:
+    ${targets.Chest}
+
+    <br>
+
+    Back:
+    ${targets.Back}
+
+    <br>
+
+    Legs:
+    ${targets.Legs}
+
+    `;
+
+    document
+    .getElementById(
     'trainingAssistant'
     )
     .innerHTML = `
@@ -1586,6 +1618,70 @@ function refreshDashboard(){
     renderPRs();
     checkAchievements();
     renderBadges();
+}
+
+function goalRecommendation(){
+
+    const goal =
+    db.settings?.goalMode ||
+    'hypertrophy';
+
+    const recommendations = {
+
+        strength:
+        'Focus on compound lifts, 3-6 reps, add weight frequently.',
+
+        hypertrophy:
+        'Aim for 8-12 reps and moderate volume.',
+
+        fatloss:
+        'Maintain strength, increase activity, prioritize protein.',
+
+        maintenance:
+        'Train consistently and retain current performance.'
+
+    };
+
+    return recommendations[
+        goal
+    ];
+
+}
+
+function weeklyVolumeTargets(){
+
+    const goal =
+    db.settings?.goalMode ||
+    'hypertrophy';
+
+    if(goal==='strength'){
+
+        return {
+            Chest:10000,
+            Back:12000,
+            Legs:14000
+        };
+
+    }
+
+    if(goal==='fatloss'){
+
+        return {
+            Chest:8000,
+            Back:10000,
+            Legs:12000
+        };
+
+    }
+
+    return {
+
+        Chest:12000,
+        Back:14000,
+        Legs:16000
+
+    };
+
 }
 
 function calculateWorkoutScore(workout){
