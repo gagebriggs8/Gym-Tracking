@@ -195,3 +195,22 @@ display:inline-block;
 margin-bottom:10px;
 
 }
+
+#muscleVolumePanel{
+
+display:grid;
+
+grid-template-columns:
+repeat(
+auto-fit,
+minmax(
+180px,
+1fr
+)
+);
+
+gap:10px;
+
+margin-top:20px;
+
+}

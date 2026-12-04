@@ -39,6 +39,53 @@ function calculateLifetimeVolume(){
 
 }
 
+function muscleGroupVolume(){
+
+    const totals={};
+
+    db.workouts.forEach(
+        workout=>{
+
+            workout.exercises.forEach(
+                exercise=>{
+
+                    const volume =
+                    exercise.volume || 0;
+
+                    const muscles =
+
+                    exerciseMuscles[
+                        exercise.name
+                    ];
+
+                    if(!muscles)
+                        return;
+
+                    muscles.forEach(
+                        muscle=>{
+
+                            if(
+                                !totals[muscle]
+                            ){
+
+                                totals[muscle]=0;
+
+                            }
+
+                            totals[muscle]+=
+                            volume;
+
+                        }
+                    );
+
+                });
+
+        });
+
+    return totals;
+
+}
+
 function calculateWorkoutCount(){
 
     return db.workouts.length;
@@ -177,38 +224,81 @@ function calculateRecovery(){
         Biceps:100,
         Triceps:100,
         Quads:100,
-        Hamstrings:100
+        Hamstrings:100,
+        Calves:100
 
     };
 
-    const lastWorkout =
-    db.workouts.at(-1);
+    const recentWorkouts =
+    db.workouts.slice(-5);
 
-    if(!lastWorkout)
-        return recovery;
+    recentWorkouts.forEach(
+        workout=>{
 
-    lastWorkout.exercises
-    .forEach(exercise=>{
+            const daysAgo =
 
-        const muscles =
+            Math.floor(
 
-        exerciseMuscles[
-            exercise.name
-        ];
+                (
+                    Date.now()
+                    -
+                    new Date(
+                        workout.date
+                    )
+                )
+                /
+                (1000*60*60*24)
 
-        if(!muscles)
-            return;
-
-        muscles.forEach(muscle=>{
-
-            recovery[muscle] =
-
-            Math.max(
-              0,
-              recovery[muscle]-60
             );
 
-        });
+            workout.exercises.forEach(
+                exercise=>{
+
+                    const muscles=
+
+                    exerciseMuscles[
+                        exercise.name
+                    ];
+
+                    if(!muscles)
+                        return;
+
+                    muscles.forEach(
+                        muscle=>{
+
+                            const penalty=
+
+                            Math.max(
+                                0,
+                                60-(daysAgo*20)
+                            );
+
+                            recovery[
+                                muscle
+                            ] -= penalty;
+
+                        }
+                    );
+
+                }
+            );
+
+        }
+    );
+
+    Object.keys(
+        recovery
+    ).forEach(key=>{
+
+        recovery[key]=
+
+        Math.max(
+            0,
+            Math.min(
+                100,
+                recovery[key]
+            )
+        );
 
     });
 
@@ -1500,6 +1590,59 @@ function renderAnalytics(){
 
 }
 
+function renderMuscleVolume(){
+
+    const panel=
+    document.getElementById(
+        'muscleVolumePanel'
+    );
+
+    if(!panel)
+        return;
+
+    const volume=
+    muscleGroupVolume();
+
+    let html='';
+
+    Object.entries(
+        volume
+    )
+    .sort(
+        (a,b)=>
+        b[1]-a[1]
+    )
+    .forEach(
+        entry=>{
+
+        html += `
+
+        <div class="history-card">
+
+            <strong>
+
+            ${entry[0]}
+
+            </strong>
+
+            <br>
+
+            ${Math.round(
+                entry[1]
+            ).toLocaleString()}
+
+            lbs
+
+        </div>
+
+        `;
+
+    });
+
+    panel.innerHTML=html;
+
+}
+
 function renderProgressionStats(){
 
     const panel =
@@ -1702,6 +1845,93 @@ function drawCharts(){
 if(!db.weights.length)return;
 const ctx=document.getElementById('weightChart');
 new Chart(ctx,{type:'line',data:{labels:db.weights.map(x=>x.date.slice(0,10)),datasets:[{label:'Weight',data:db.weights.map(x=>x.weight)}]}});
+}
+
+function drawStrengthChart(){
+
+    const canvas =
+
+    document.getElementById(
+        'strengthChart'
+    );
+
+    if(!canvas)
+        return;
+
+    const labels=[];
+
+    const values=[];
+
+    db.workouts.forEach(
+        workout=>{
+
+            let max = 0;
+
+            workout.exercises.forEach(
+                exercise=>{
+
+                    exercise.sets.forEach(
+                        set=>{
+
+                            max=Math.max(
+
+                                max,
+
+                                estimate1RM(
+                                    set.weight,
+                                    set.reps
+                                )
+
+                            );
+
+                        });
+
+                });
+
+            labels.push(
+
+                new Date(
+                    workout.date
+                )
+                .toLocaleDateString()
+
+            );
+
+            values.push(max);
+
+        });
+
+    new Chart(
+
+        canvas,
+
+        {
+
+            type:'line',
+
+            data:{
+
+                labels,
+
+                datasets:[{
+
+                    label:
+                    'Strength Trend',
+
+                    data:values,
+
+                    borderWidth:3,
+
+                    tension:.3
+
+                }]
+
+            }
+
+        }
+
+    );
+
 }
 
 function populateHistoryDropdown(){
@@ -2467,11 +2697,13 @@ populateHistoryDropdown();
 
 drawCharts();
 
+drawStrengthChart();
 renderCalendar();
 
 renderSavedWorkouts();
 
 renderAnalytics();
 
+renderMuscleVolume();
 renderProgressionStats();
 populateExerciseDatabase();
