@@ -1812,6 +1812,7 @@ function refreshDashboard(){
 
     `;
 
+    renderReports();
     renderPRs();
     checkAchievements();
     renderBadges();
@@ -2127,6 +2128,319 @@ function renderPRs(){
         `;
 
     });
+
+}
+
+function generateWeeklyReport(){
+
+    const oneWeekAgo =
+
+    Date.now()
+
+    -
+
+    (7*24*60*60*1000);
+
+    const workouts =
+
+    db.workouts.filter(
+
+        workout=>
+
+        new Date(
+            workout.date
+        ).getTime()
+
+        >=
+
+        oneWeekAgo
+
+    );
+
+    let volume=0;
+
+    workouts.forEach(
+        workout=>{
+
+            workout.exercises.forEach(
+                exercise=>{
+
+                    volume +=
+                    exercise.volume || 0;
+
+                });
+
+        });
+
+    return {
+
+        workouts:
+        workouts.length,
+
+        volume
+
+    };
+
+}
+
+function generateMonthlyReport(){
+
+    const currentMonth =
+
+    new Date()
+    .getMonth();
+
+    const workouts =
+
+    db.workouts.filter(
+
+        workout=>
+
+        new Date(
+            workout.date
+        ).getMonth()
+
+        ===
+
+        currentMonth
+
+    );
+
+    let volume=0;
+
+    workouts.forEach(
+        workout=>{
+
+            workout.exercises.forEach(
+                exercise=>{
+
+                    volume +=
+                    exercise.volume || 0;
+
+                });
+
+        });
+
+    return {
+
+        workouts:
+        workouts.length,
+
+        volume
+
+    };
+
+}
+
+function consistencyScore(){
+
+    const days =
+
+    new Set();
+
+    db.workouts.forEach(
+        workout=>{
+
+            days.add(
+
+                new Date(
+                    workout.date
+                )
+                .toDateString()
+
+            );
+
+        });
+
+    return Math.min(
+
+        100,
+
+        days.size*5
+
+    );
+
+}
+
+function muscleImbalances(){
+
+    const volume =
+    muscleGroupVolume();
+
+    const values =
+    Object.values(volume);
+
+    if(values.length===0){
+
+        return [];
+
+    }
+
+    const average =
+
+    values.reduce(
+        (a,b)=>a+b,
+        0
+    )
+
+    /
+
+    values.length;
+
+    return Object.entries(
+        volume
+    )
+
+    .filter(
+        entry=>
+
+        entry[1]
+
+        <
+
+        average*0.6
+
+    );
+
+}
+
+function renderPRDashboard(){
+
+    const panel =
+
+    document.getElementById(
+        'prDashboard'
+    );
+
+    if(!panel)
+        return;
+
+    panel.innerHTML='';
+
+    Object.entries(
+        db.personalRecords
+    )
+
+    .sort(
+        (a,b)=>b[1]-a[1]
+    )
+
+    .slice(0,10)
+
+    .forEach(entry=>{
+
+        panel.innerHTML += `
+
+        <div
+        class="history-card"
+        >
+
+            ${entry[0]}
+
+            <br>
+
+            ${entry[1]} lbs
+
+        </div>
+
+        `;
+
+    });
+
+}
+
+function renderReports(){
+
+    const weekly =
+    generateWeeklyReport();
+
+    const monthly =
+    generateMonthlyReport();
+
+    weeklyReport.innerHTML = `
+
+    <div class="card">
+
+        <h3>
+        Weekly Report
+        </h3>
+
+        Workouts:
+
+        ${weekly.workouts}
+
+        <br>
+
+        Volume:
+
+        ${weekly.volume
+        .toLocaleString()}
+
+    </div>
+
+    `;
+
+    monthlyReport.innerHTML = `
+
+    <div class="card">
+
+        <h3>
+        Monthly Report
+        </h3>
+
+        Workouts:
+
+        ${monthly.workouts}
+
+        <br>
+
+        Volume:
+
+        ${monthly.volume
+        .toLocaleString()}
+
+    </div>
+
+    `;
+
+    consistencyReport.innerHTML = `
+
+    <div class="card">
+
+        Consistency Score:
+
+        ${consistencyScore()}%
+
+    </div>
+
+    `;
+
+    const imbalances =
+    muscleImbalances();
+
+    imbalanceReport.innerHTML = `
+
+    <div class="card">
+
+        <h3>
+
+        Undertrained Muscles
+
+        </h3>
+
+        ${
+            imbalances
+            .map(
+                m=>m[0]
+            )
+            .join('<br>')
+        }
+
+    </div>
+
+    `;
+
+    renderPRDashboard();
 
 }
 
