@@ -1172,6 +1172,30 @@ function generateWorkout(){
     initializeExerciseCollapse();
 }
 
+function initializeCollapsibles(){
+
+    document
+    .querySelectorAll(
+        '.collapsible-header'
+    )
+    .forEach(header=>{
+
+        header.onclick=()=>{
+
+            const content =
+
+            header.nextElementSibling;
+
+            content.classList.toggle(
+                'hidden'
+            );
+
+        };
+
+    });
+
+}
+
 function markExerciseComplete(card){
 
     card.classList.add(
@@ -2752,6 +2776,30 @@ function renderPRDashboard(){
         </div>
 
         `;
+
+    });
+
+}
+
+function initializeCollapsibles(){
+
+    document
+    .querySelectorAll(
+        '.collapsible-header'
+    )
+    .forEach(header=>{
+
+        header.onclick=()=>{
+
+            const content =
+
+            header.nextElementSibling;
+
+            content.classList.toggle(
+                'hidden'
+            );
+
+        };
 
     });
 
@@ -4562,6 +4610,30 @@ document
 
 };
 
+function initializeAccordions(){
+
+    document
+    .querySelectorAll(
+        '.accordion-header'
+    )
+    .forEach(header=>{
+
+        header.onclick=()=>{
+
+            const content =
+
+            header.nextElementSibling;
+
+            content.classList.toggle(
+                'hidden'
+            );
+
+        };
+
+    });
+
+}
+
 
 document
 .getElementById(
@@ -4600,3 +4672,5 @@ renderHeatMap();
 
 renderAdaptiveTargets();
 runDiagnostics();
+initializeCollapsibles();
+initializeAccordions();

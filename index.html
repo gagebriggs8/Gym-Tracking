@@ -246,30 +246,57 @@ Calculate
 + Add Exercise
 </button>
 
-<h3>Favorites</h3>
+<div class="card">
 
-<div id="favoriteExercises">
+    <div class="collapsible-header">
+
+        <h3>
+            Exercise Tools
+        </h3>
+
+        <span>
+            ▼
+        </span>
+
+    </div>
+
+    <div
+        id="exerciseToolsContent"
+        class="collapsible-content hidden"
+    >
+
+        <h4>
+            Favorites
+        </h4>
+
+        <div id="favoriteExercises">
+        </div>
+
+        <h4>
+            Recently Used
+        </h4>
+
+        <div id="recentExercisesPanel">
+        </div>
+
+        <h4>
+            Custom Exercise
+        </h4>
+
+        <input
+            id="customExercise"
+            placeholder="Custom Exercise"
+        >
+
+        <button
+            id="addCustomExercise"
+        >
+            Create
+        </button>
+
+    </div>
+
 </div>
-
-<h3>Recently Used</h3>
-
-<div id="recentExercisesPanel">
-</div>
-
-
-<input
-id="customExercise"
-placeholder="Custom Exercise"
->
-
-<button
-id="addCustomExercise"
->
-
-Create
-
-</button>
-
 <input
     id="exerciseSearch"
     placeholder="Search exercises..."
