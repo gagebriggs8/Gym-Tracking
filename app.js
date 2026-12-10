@@ -39,6 +39,38 @@ settings:{
 }
 };
 
+db.workouts ??= [];
+
+db.foods ??= [];
+
+db.weights ??= [];
+
+db.personalRecords ??= {};
+
+db.volumePRs ??= {};
+
+db.badges ??= [];
+
+db.templates ??= [];
+
+db.measurements ??= [];
+
+db.favorites ??= [];
+
+db.recentExercises ??= [];
+
+db.settings ??= {
+
+    goalMode:'hypertrophy',
+
+    lastTemplate:null,
+
+    calorieGoal:2500,
+
+    proteinGoal:200
+
+};
+
 let lastSaved =
 null;
 
