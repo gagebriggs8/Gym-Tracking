@@ -521,7 +521,7 @@ function renderNutritionGoals(){
 
     );
 
-    const pro*einPercent =
+    const proteinPercent =
 
     Math.round(
 
