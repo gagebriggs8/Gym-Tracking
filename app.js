@@ -3185,103 +3185,151 @@ function renderCalendar(){
 }
 
 function drawCharts(){
-if(!db.weights.length)return;
-const ctx=document.getElementById('weightChart');
-new Chart(ctx,{type:'line',data:{labels:db.weights.map(x=>x.date.slice(0,10)),datasets:[{label:'Weight',data:db.weights.map(x=>x.weight)}]}});
+ 
+    if(!db.weights.length){
+        return;
+    }
+ 
+    const ctx =
+    document.getElementById(
+        'weightChart'
+    );
+ 
+    if(!ctx){
+        return;
+    }
+ 
+    if(window.weightChart){
+ 
+        window.weightChart.destroy();
+ 
+    }
+ 
+    window.weightChart =
+    new Chart(
+        ctx,
+        {
+            type:'line',
+ 
+            data:{
+                labels:db.weights.map(
+                    x=>x.date.slice(0,10)
+                ),
+ 
+                datasets:[
+                    {
+                        label:'Weight',
+ 
+                        data:db.weights.map(
+                            x=>x.weight
+                        ),
+ 
+                        borderWidth:3,
+ 
+                        tension:.3
+                    }
+                ]
+            }
+        }
+    );
+ 
 }
 
+
 function drawStrengthChart(){
-
+ 
     const canvas =
-
     document.getElementById(
         'strengthChart'
     );
-
-    if(!canvas)
+ 
+    if(!canvas){
         return;
-
-    const labels=[];
-
-    const values=[];
-
+    }
+ 
+    const labels = [];
+ 
+    const values = [];
+ 
     db.workouts.forEach(
         workout=>{
-
+ 
             let max = 0;
-
+ 
             workout.exercises.forEach(
                 exercise=>{
-
+ 
                     exercise.sets.forEach(
                         set=>{
-
-                            max=Math.max(
-
+ 
+                            max = Math.max(
+ 
                                 max,
-
+ 
                                 estimate1RM(
                                     set.weight,
                                     set.reps
                                 )
-
+ 
                             );
-
-                        });
-
-                });
-
+ 
+                        }
+                    );
+ 
+                }
+            );
+ 
             labels.push(
-
+ 
                 new Date(
                     workout.date
-                )
-                .toLocaleDateString()
-
+                ).toLocaleDateString()
+ 
             );
-
+ 
             values.push(max);
-
-        });
-
-    if(window.weightChart){
-
-        window.weightChart.destroy();
-
+ 
+        }
+    );
+ 
+    if(window.strengthChart){
+ 
+        window.strengthChart.destroy();
+ 
     }
-
-    window.weightChart =
+ 
+    window.strengthChart =
     new Chart(
         canvas,
-
         {
-
+ 
             type:'line',
-
+ 
             data:{
-
+ 
                 labels,
-
-                datasets:[{
-
-                    label:
-                    'Strength Trend',
-
-                    data:values,
-
-                    borderWidth:3,
-
-                    tension:.3
-
-                }]
-
+ 
+                datasets:[
+                    {
+ 
+                        label:'Strength Trend',
+ 
+                        data:values,
+ 
+                        borderWidth:3,
+ 
+                        tension:.3
+ 
+                    }
+                ]
+ 
             }
-
+ 
         }
-
     );
-
+ 
 }
+
 
 function runDiagnostics(){
  
