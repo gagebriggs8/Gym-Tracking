@@ -497,77 +497,55 @@ function dailyNutrition(){
 function renderNutritionGoals(){
 
     const panel =
-
     document.getElementById(
         'nutritionProgress'
     );
 
-    if(!panel)
-        return;
+    if(!panel) return;
 
     const totals =
     dailyNutrition();
 
     const caloriePercent =
-
-        Math.round(
-
-            (totals.calories/
-
-            db.settings
-            .calorieGoal)
-
-            *100
-
-        );
+    Math.round(
+        (
+            totals.calories /
+            db.settings.calorieGoal
+        ) * 100
+    );
 
     const proteinPercent =
-
-        Math.round(
-
-        (totals.protein/
-
-            db.settings
-            .proteinGoal)
-
-           *100
-
-        );
+    Math.round(
+        (
+            totals.protein /
+            db.settings.proteinGoal
+        ) * 100
+    );
 
     panel.innerHTML = `
 
     Calories:
-
     ${totals.calories}
-
     /
-
     ${db.settings.calorieGoal}
-
     (${caloriePercent}%)
 
     <br><br>
 
     Protein:
-
-   ${totals.protein}g
-
+    ${totals.protein}g
     /
-
-    {db.settings.proteinGoal}g
-
+    ${db.settings.proteinGoal}g
     (${proteinPercent}%)
 
     <br><br>
 
-   Carbs:
-
+    Carbs:
     ${totals.carbs}g
 
-   <br>
+    <br>
 
     Fat:
-
     ${totals.fat}g
 
     `;
@@ -575,71 +553,41 @@ function renderNutritionGoals(){
 }
 
 function nutritionScore(){
-
+ 
     const totals =
     dailyNutrition();
-
+ 
     const calories =
-
-   Math.min(
-
+    Math.min(
         100,
-
         Math.round(
-
             (
-               totals.calories
-
-               /
-
+                totals.calories /
                 db.settings.calorieGoal
-
-           )
-
-            *100
-
-       )
-
-    );
-
-    const protein =
-
-   Math.min(
-
-        100,
-
-       Math.round(
-
-            (
-               totals.protein
-
-               /
-
-                db.settings
-                .proteinGoal
-
-           )
-
-            *100
-
-       )
-
-    );
-
-    return Math.round(
-
-        (
-
-            calories+
-            protein
-
+            ) * 100
         )
-
-       /2
-
     );
-
+ 
+    const protein =
+    Math.min(
+        100,
+        Math.round(
+            (
+                totals.protein /
+                db.settings.proteinGoal
+            ) * 100
+        )
+    );
+ 
+    return Math.round(
+        (
+            calories +
+            protein
+        ) / 2
+    );
+ 
 }
+
 
 const workouts={
 
@@ -1974,28 +1922,23 @@ function estimateDifficulty(workout){
 }
 
 function weightForecast(){
-
+ 
     if(
         db.weights.length < 2
-   ){
+    ){
         return null;
     }
-
-   const first =
+ 
+    const first =
     db.weights[0].weight;
-
+ 
     const latest =
-
-    db.weights.at(-1)
-    .weight;
-
-    const difference =
-
-    latest-first;
-
-    return difference;
-
+    db.weights.at(-1).weight;
+ 
+    return latest - first;
+ 
 }
+
 
 function refreshDashboard(){
 
