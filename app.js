@@ -2819,7 +2819,6 @@ function initializeCollapsibles(){
 
 }
 
-
 function renderReports(){
 
     const trend =
@@ -3262,13 +3261,13 @@ function drawCharts(){
         return;
     }
  
-    if(window.weightChart){
- 
-        window.weightChart.destroy();
- 
+    if(window.weightChartInstance){
+
+        window.weightChartInstance.destroy();
+
     }
- 
-    window.weightChart =
+
+    window.weightChartInstance =
     new Chart(
         ctx,
         {
@@ -3355,13 +3354,13 @@ function drawStrengthChart(){
         }
     );
  
-    if(window.strengthChart){
- 
-        window.strengthChart.destroy();
- 
+    if(window.strengthChartInstance){
+
+        window.strengthChartInstance.destroy();
+
     }
- 
-    window.strengthChart =
+
+    window.strengthChartInstance =
     new Chart(
         canvas,
         {
