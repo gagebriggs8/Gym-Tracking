@@ -1204,30 +1204,6 @@ function generateWorkout(){
     initializeExerciseCollapse();
 }
 
-function initializeCollapsibles(){
-
-    document
-    .querySelectorAll(
-        '.collapsible-header'
-    )
-    .forEach(header=>{
-
-        header.onclick=()=>{
-
-            const content =
-
-            header.nextElementSibling;
-
-            content.classList.toggle(
-                'hidden'
-            );
-
-        };
-
-    });
-
-}
-
 function markExerciseComplete(card){
 
     card.classList.add(
@@ -2821,21 +2797,28 @@ function initializeCollapsibles(){
     )
     .forEach(header=>{
 
-        header.onclick=()=>{
+        header.addEventListener(
+            'click',
+            ()=>{
 
-            const content =
+                const content =
+                header.nextElementSibling;
 
-            header.nextElementSibling;
+                if(!content){
+                    return;
+                }
 
-            content.classList.toggle(
-                'hidden'
-            );
+                content.classList.toggle(
+                    'hidden'
+                );
 
-        };
+            }
+        );
 
     });
 
 }
+
 
 function renderReports(){
 
