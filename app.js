@@ -4675,7 +4675,7 @@ populateHistoryDropdown();
 
 drawCharts();
 
-//drawStrengthChart();
+drawStrengthChart();
 renderCalendar();
 
 renderSavedWorkouts();
