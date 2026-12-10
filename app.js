@@ -538,37 +538,37 @@ function renderNutritionGoals(){
 
     Calories:
 
-    ${totals*calories}
+    ${totals.calories}
 
     /
 
-    ${db.setting*.calorieGoal}
+    ${db.settings.calorieGoal}
 
-    (${caloriePerce*t}%)
+    (${caloriePercent}%)
 
     <br><br>
 
     Protein:
 
-*   ${totals.protein}g
+   ${totals.protein}g
 
     /
 
-    *{db.settings.proteinGoal}g
+    {db.settings.proteinGoal}g
 
-    ($*proteinPercent}%)
+    (${proteinPercent}%)
 
     <br><br>
 
- *  Carbs:
+   Carbs:
 
     ${totals.carbs}g
 
-  * <br>
+   <br>
 
     Fat:
 
-    ${totals.fat}*
+    ${totals.fat}g
 
     `;
 
@@ -581,48 +581,48 @@ function nutritionScore(){
 
     const calories =
 
-   *Math.min(
+   Math.min(
 
         100,
 
         Math.round(
 
             (
-         *      totals.calories
+               totals.calories
 
-           *    /
+               /
 
                 db.settings*                .calorieGoal
 
-    *       )
+           )
 
             *100
 
-      * )
+       )
 
     );
 
     const protein =
 
- *  Math.min(
+   Math.min(
 
         100,
 
-       *Math.round(
+       Math.round(
 
             (
-       *        totals.protein
+               totals.protein
 
-          *     /
+               /
 
-                db.setting*
+                db.settings
                 .proteinGoal
 
-   *        )
+           )
 
             *100
 
-     *  )
+       )
 
     );
 
@@ -630,12 +630,12 @@ function nutritionScore(){
 
         (
 
-            calories+*
+            calories+
             protein
 
         )
 
- *      /2
+       /2
 
     );
 
@@ -1975,14 +1975,14 @@ function estimateDifficulty(workout){
 
 function weightForecast(){
 
-    i*(
+    if(
         db.weights.length < 2
-  * ){
+   ){
         return null;
     }
 
-  * const first =
-    db.weights[0].w*ight;
+   const first =
+    db.weights[0].weight;
 
     const latest =
 
@@ -2000,14 +2000,14 @@ function weightForecast(){
 function refreshDashboard(){
 
     document
-    *getElementById(
+    .getElementById(
     'nutritionScore'
-    )*.innerHTML =
+    ).innerHTML =
 
     nutritionScore()
 
     +
-    *'%';
+    '%';
 
     const modifier =
     getGoalWorkoutModifier();
