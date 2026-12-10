@@ -1,4 +1,25 @@
-const db=JSON.parse(localStorage.getItem('fitness-db'))||{
+const APP_VERSION =
+'11.0.0';
+
+
+let db;
+ 
+try{
+ 
+    db=
+    JSON.parse(
+        localStorage.getItem(
+            'fitness-db'
+        )
+    );
+ 
+}catch{
+ 
+    db=null;
+ 
+}
+ 
+db=db||{
 workouts:[],
 foods:[],
 weights:[],
@@ -17,6 +38,10 @@ settings:{
     proteinGoal:200
 }
 };
+
+let lastSaved =
+null;
+
 
 const exerciseStats = {
     personalRecords:{},
@@ -682,8 +707,35 @@ LegsC:[
 };
 
 function save(){
-localStorage.setItem('fitness-db',JSON.stringify(db));
+    lastSaved =
+    new Date()
+    .toLocaleString();
+    try{
+ 
+        localStorage.setItem(
+ 
+            'fitness-db',
+ 
+            JSON.stringify(
+                db
+            )
+ 
+        );
+ 
+    }catch(error){
+ 
+        console.error(
+            error
+        );
+ 
+        alert(
+            'Failed to save data'
+        );
+ 
+    }
+ 
 }
+
 
 function populateExerciseDatabase(){
 
@@ -1941,6 +1993,15 @@ function weightForecast(){
 
 
 function refreshDashboard(){
+    document
+    .getElementById(
+    'lastSavedDisplay'
+    )
+    .textContent =
+    
+    lastSaved ||
+    
+    'Never';
 
     document
     .getElementById(
@@ -3183,8 +3244,14 @@ function drawStrengthChart(){
 
         });
 
-    new Chart(
+    if(window.weightChart){
 
+        window.weightChart.destroy();
+
+    }
+
+    window.weightChart =
+    new Chart(
         canvas,
 
         {
@@ -3215,6 +3282,48 @@ function drawStrengthChart(){
     );
 
 }
+
+function runDiagnostics(){
+ 
+    const messages=[];
+ 
+    if(
+        db.workouts.length===0
+    ){
+ 
+        messages.push(
+            'No workouts logged'
+        );
+ 
+    }
+ 
+    if(
+        !db.personalRecords
+    ){
+ 
+        messages.push(
+            'PR database missing'
+        );
+ 
+    }
+ 
+    document
+    .getElementById(
+        'diagnostics'
+    )
+    .innerHTML =
+    messages.length
+ 
+    ?
+ 
+    messages.join('<br>')
+ 
+    :
+ 
+    'All systems operational';
+ 
+}
+
 
 function populateHistoryDropdown(){
 
@@ -4300,6 +4409,63 @@ function deleteTemplate(id){
 
 }
 
+document
+.getElementById(
+'importData'
+)
+.onclick=()=>{
+ 
+    const file =
+ 
+    document
+    .getElementById(
+        'importDataFile'
+    )
+    .files[0];
+ 
+    if(!file){
+ 
+        alert(
+            'Select a file'
+        );
+ 
+        return;
+ 
+    }
+ 
+    const reader =
+    new FileReader();
+ 
+    reader.onload=(e)=>{
+ 
+        try{
+ 
+            db=
+            JSON.parse(
+                e.target.result
+            );
+ 
+            save();
+ 
+            location.reload();
+ 
+        }catch{
+ 
+            alert(
+                'Invalid backup file'
+            );
+ 
+        }
+ 
+    };
+ 
+    reader.readAsText(
+        file
+    );
+ 
+};
+
+
 function showPRPopup(message){
 
     const popup =
@@ -4322,6 +4488,41 @@ function showPRPopup(message){
     },3000);
 
 }
+
+document
+.getElementById(
+'resetApp'
+)
+.onclick=()=>{
+
+    const confirmed=
+
+    confirm(
+
+        'Delete ALL app data?'
+
+    );
+
+    if(!confirmed)
+        return;
+
+    localStorage.removeItem(
+        'fitness-db'
+    );
+
+    location.reload();
+
+};
+
+
+document
+.getElementById(
+'versionDisplay'
+)
+.textContent =
+ 
+APP_VERSION;
+
 
 renderMeasurements();
 refreshDashboard();
@@ -4350,3 +4551,4 @@ renderRecentExercises();
 renderHeatMap();
 
 renderAdaptiveTargets();
+runDiagnostics();

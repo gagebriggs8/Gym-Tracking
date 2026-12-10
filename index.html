@@ -423,6 +423,59 @@ Save Template
 </section>
 <section id="settings" class="page">
 <h2>Settings</h2>
+<input
+type="file"
+id="importDataFile"
+accept=".json"
+>
+ 
+<button
+id="importData"
+>
+ 
+Import Backup
+ 
+</button>
+
+<button
+id="resetApp"
+>
+
+Reset Application
+
+</button>
+
+<div class="card">
+ 
+<h3>
+ 
+Last Saved
+ 
+</h3>
+ 
+<div id="lastSavedDisplay">
+ 
+Never
+ 
+</div>
+ 
+</div>
+<div class="card">
+ 
+<h3>
+ 
+Diagnostics
+ 
+</h3>
+ 
+<div id="diagnostics">
+ 
+Ready
+ 
+</div>
+ 
+</div>
+
 <input id="bodyWeight" type="number" placeholder="Weight">
 <div class="card">
 
@@ -457,6 +510,16 @@ Save Template
 <button id="exportData">Export Data</button>
 <input type="file" id="importDataFile">
 <button id="importData">Import Data</button>
+<div class="card">
+ 
+<h3>Version</h3>
+ 
+<div id="versionDisplay">
+ 
+</div>
+ 
+</div>
+
 </section>
 <section id="measurements" class="page">
 
