@@ -510,29 +510,29 @@ function renderNutritionGoals(){
 
     const caloriePercent =
 
-    Math.round(
+        Math.round(
 
-        (totals.calories/
+            (totals.calories/
 
-        db.settings
-        .calorieGoal)
+            db.settings
+            .calorieGoal)
 
-        *100
+            *100
 
-    );
+        );
 
     const proteinPercent =
 
-    Math.round(
+        Math.round(
 
-   *    (totals.protein/
+        (totals.protein/
 
-        db.s*ttings
-        .proteinGoal)
+            db.settings
+            .proteinGoal)
 
-    *   *100
+           *100
 
-    );
+        );
 
     panel.innerHTML = `
 
