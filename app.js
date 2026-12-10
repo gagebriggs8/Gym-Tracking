@@ -534,7 +534,7 @@ function renderNutritionGoals(){
 
     );
 
-    panel.innerHT*L = `
+    panel.innerHTML = `
 
     Calories:
 
@@ -577,7 +577,7 @@ function renderNutritionGoals(){
 function nutritionScore(){
 
     const totals =
-    dailyNutr*tion();
+    dailyNutrition();
 
     const calories =
 
@@ -585,7 +585,7 @@ function nutritionScore(){
 
         100,
 
-        M*th.round(
+        Math.round(
 
             (
          *      totals.calories
@@ -626,7 +626,7 @@ function nutritionScore(){
 
     );
 
-    return Math.round*
+    return Math.round(
 
         (
 
