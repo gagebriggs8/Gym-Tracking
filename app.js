@@ -592,7 +592,7 @@ function nutritionScore(){
 
                /
 
-                db.settings*                .calorieGoal
+                db.settings.calorieGoal
 
            )
 
