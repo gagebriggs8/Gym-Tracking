@@ -3313,33 +3313,43 @@ function drawStrengthChart(){
  
     const values = [];
  
-    db.workouts.forEach(
-        workout=>{
+    (db.workouts || []).forEach(        workout=>{
  
             let max = 0;
+
+            if(
+                !workout.exercises ||
+                !Array.isArray(workout.exercises)
+            ){
+                return;
+            }
  
             workout.exercises.forEach(
-                exercise=>{
- 
-                    exercise.sets.forEach(
-                        set=>{
- 
-                            max = Math.max(
- 
-                                max,
- 
-                                estimate1RM(
-                                    set.weight,
-                                    set.reps
-                                )
- 
-                            );
- 
-                        }
-                    );
- 
+            exercise=>{
+
+                if(
+                    !exercise.sets ||
+                    !Array.isArray(exercise.sets)
+                ){
+                    return;
                 }
-            );
+
+                exercise.sets.forEach(
+                    set=>{
+
+                        max = Math.max(
+                            max,
+                            estimate1RM(
+                                Number(set.weight || 0),
+                                Number(set.reps || 0)
+                            )
+                        );
+
+                    }
+                );
+
+            }
+        );
  
             labels.push(
  
@@ -4665,7 +4675,7 @@ populateHistoryDropdown();
 
 drawCharts();
 
-drawStrengthChart();
+//drawStrengthChart();
 renderCalendar();
 
 renderSavedWorkouts();
