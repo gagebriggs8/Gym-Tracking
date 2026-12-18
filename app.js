@@ -370,38 +370,6 @@ function calculateRecovery(){
 
 }
 
-function recommendWorkout(){
-
-    const recovery =
-    calculateRecovery();
-
-    const chest =
-    recovery.Chest;
-
-    const back =
-    recovery.Back;
-
-    const legs =
-    Math.min(
-      recovery.Quads,
-      recovery.Hamstrings
-    );
-
-    if(legs>chest && legs>back){
-
-        return "Legs";
-
-    }
-
-    if(back>chest){
-
-        return "Pull";
-
-    }
-
-    return "Push";
-
-}
 
 function trainingAssistant(){
 
@@ -843,12 +811,145 @@ function filterExercises(){
 
 }
 
+// VERSION 11.2 - SMART WORKOUT ROTATION
+
 function nextSplit(){
-const last=db.workouts.at(-1);
-if(!last)return 'Push';
-if(last.split==='Push')return 'Pull';
-if(last.split==='Pull')return 'Legs';
-return 'Push';
+
+    const rotation = ["Push", "Pull", "Legs"];
+
+    const lastWorkout = db.workouts.at(-1);
+
+    if(!lastWorkout){
+        return "Push";
+    }
+
+    const lastIndex = rotation.indexOf(
+        lastWorkout.split
+    );
+
+    if(lastIndex === -1){
+        return "Push";
+    }
+
+    return rotation[
+        (lastIndex + 1) % rotation.length
+    ];
+
+}
+
+
+function getSplitRecovery(split){
+
+    const recovery = calculateRecovery();
+
+    const muscleGroups = {
+
+        Push: [
+            "Chest",
+            "Shoulders",
+            "Triceps"
+        ],
+
+        Pull: [
+            "Back",
+            "Biceps"
+        ],
+
+        Legs: [
+            "Quads",
+            "Hamstrings",
+            "Calves"
+        ]
+
+    };
+
+    const muscles = muscleGroups[split];
+
+    if(!muscles){
+        return 100;
+    }
+
+    const scores = muscles.map(
+        muscle => recovery[muscle] ?? 100
+    );
+
+    // Use the least-recovered muscle in the split.
+    return Math.min(...scores);
+
+}
+
+
+function recommendWorkout(){
+
+    const rotation = ["Push", "Pull", "Legs"];
+
+    const preferredSplit = nextSplit();
+
+    const preferredRecovery =
+        getSplitRecovery(preferredSplit);
+
+    // Follow normal rotation if sufficiently recovered.
+    if(preferredRecovery >= 70){
+        return preferredSplit;
+    }
+
+    // Otherwise check the remaining splits in rotation order.
+    const startIndex = rotation.indexOf(preferredSplit);
+
+    for(let offset = 1; offset < rotation.length; offset++){
+
+        const alternative = rotation[
+            (startIndex + offset) % rotation.length
+        ];
+
+        if(getSplitRecovery(alternative) >= 70){
+            return alternative;
+        }
+
+    }
+
+    // Nothing is sufficiently recovered.
+    return "Rest";
+
+}
+
+
+function getWorkoutRecommendationDetails(){
+
+    const preferred = nextSplit();
+
+    const recommended = recommendWorkout();
+
+    if(recommended === "Rest"){
+
+        return {
+            split: "Rest",
+            message:
+                "Your muscle groups are still recovering. " +
+                "Consider rest, walking, or light mobility."
+        };
+
+    }
+
+    if(recommended !== preferred){
+
+        return {
+            split: recommended,
+            message:
+                `${preferred} is next in your rotation, ` +
+                `but recovery is below 70%. ` +
+                `${recommended} is a better option today.`
+        };
+
+    }
+
+    return {
+        split: recommended,
+        message:
+            `${recommended} is next in your rotation ` +
+            `and your muscles are sufficiently recovered.`
+    };
+
 }
 
 function estimate1RM(weight,reps){
@@ -948,260 +1049,91 @@ function getLastExerciseSets(exercise){
 
 }
 
+// VERSION 11.2 - SMART WORKOUT GENERATOR
+
 function generateWorkout(){
 
-    if(!workoutStartTime){
+    const recommendation =
+        getWorkoutRecommendationDetails();
 
-        workoutStartTime =
-        Date.now();
+    const split = recommendation.split;
+
+    if(split === "Rest"){
+
+        alert(
+            "Recovery Day Recommended\n\n" +
+            recommendation.message +
+            "\n\nYou can still use a custom template " +
+            "or add exercises manually."
+        );
+
+        return;
 
     }
 
-    const split = nextSplit();
+    const templateName = getNextTemplate(split);
 
-    const templateName =
-    getNextTemplate(
-        split
-    );
+    const template = workoutTemplates[templateName];
 
-    const template =
-    workoutTemplates[
-        templateName
-    ];
+    if(!template){
 
-    db.settings.lastTemplate =
-    templateName;
+        alert("Workout template not found.");
+        return;
 
-    save();
+    }
 
     const container =
-    document.getElementById(
-        'workoutContainer'
-    );
+        document.getElementById("workoutContainer");
 
-    container.innerHTML='';
+    if(!container){
+        return;
+    }
 
-    container.dataset.split=split;
+    // Don't overwrite an unfinished workout accidentally.
+    if(container.querySelector(".exercise-card")){
 
-    template.forEach(exercise=>{
+        if(!confirm(
+            "Replace your current workout with a new one?"
+        )){
+            return;
+        }
 
-        const history =
-        lastExercisePerformance(exercise);
+    }
 
-        const suggestion =
-        suggestedWeight(exercise);
+    container.innerHTML = "";
 
-        const status =
-        progressionIndicator(
-            exercise
-        );
+    container.dataset.split = split;
+    container.dataset.template = templateName;
 
-        const previousSets =
-        getLastExerciseSets(exercise);
+    // Start workout duration tracking.
+    workoutStartTime = Date.now();
 
-        const card =
-        document.createElement('div');
+    // Generate exercise cards.
+    template.forEach(exercise => {
 
-        card.className='exercise-card';
-
-        card.innerHTML=`
-
-        <div
-        class="exercise-header"
-        >
-
-        <h3>${exercise}</h3>
-
-        <button
-        class="toggleExercise"
-        type="button"
-        >
-
-        ▼
-
-        </button>
-
-        </div>
-        <button class="removeExerciseBtn">
-        Remove Exercise
-        </button>
-
-        <div class="previous-performance">
-
-            Previous:
-            ${history}
-
-        </div>
-
-        <div
-        class="previous-performance"
-        >
-
-        Status:
-
-        ${status}
-
-        </div>
-
-        <div class="previous-performance">
-
-            Suggested:
-            ${
-                suggestion
-                ? suggestion + ' lbs'
-                : 'Use a comfortable weight'
-            }
-
-        </div>
-        
-        <div class="set-row-header">
-
-            <span>Set</span>
-
-            <span>Weight</span>
-
-            <span>Reps</span>
-
-        </div>
-
-        <div class="sets">
-
-            <div class="set-row">
-                <span>1</span>
-
-                <input
-                    class="weight"
-                    placeholder="Weight"
-                    value="${previousSets?.[0]?.weight || ''}"
-                >
-
-                <input
-                    class="reps"
-                    placeholder="Reps"
-                    value="${previousSets?.[0]?.reps || ''}"
-                >
-            </div>
-
-            <div class="set-row">
-                <span>2</span>
-
-                <input
-                    class="weight"
-                    placeholder="Weight"
-                    value="${previousSets?.[1]?.weight || ''}"
-                >
-
-                <input
-                    class="reps"
-                    placeholder="Reps"
-                    value="${previousSets?.[1]?.reps || ''}"
-                >
-            </div>
-
-            <div class="set-row">
-                <span>3</span>
-
-                <input
-                    class="weight"
-                    placeholder="Weight"
-                    value="${previousSets?.[2]?.weight || ''}"
-                >
-
-                <input
-                    class="reps"
-                    placeholder="Reps"
-                    value="${previousSets?.[2]?.reps || ''}"
-                >
-            </div>
-        </div>
-
-        <textarea
-        class="exercise-note"
-        placeholder="Exercise Notes"
-        ></textarea>
-
-        <button class="add-set-btn">
-            + Add Set
-        </button>
-
-        `;
-
-        container.appendChild(card);
+        addExerciseCard(exercise);
 
     });
 
-    document
-      .querySelectorAll('.add-set-btn')
-      .forEach(btn=>{
+    // Show the selected workout and explanation.
+    const info = document.createElement("div");
 
-        btn.onclick=()=>{
+    info.className = "card";
 
-            const setsContainer =
+    const title = document.createElement("h3");
+    title.textContent = `${templateName} Workout`;
 
-            btn.parentElement
-            .querySelector('.sets');
+    const explanation = document.createElement("p");
+    explanation.textContent = recommendation.message;
 
-            const count =
-                setsContainer
-                .querySelectorAll('.set-row')
-                .length + 1;
+    info.appendChild(title);
+    info.appendChild(explanation);
 
-            const row =
-            document.createElement('div');
+    container.prepend(info);
 
-            row.className='set-row';
+    // Do not advance template rotation yet.
+    // Rotation advances only when the workout is saved.
 
-           row.innerHTML=`
-
-            <span>${count}</span>
-
-            <input
-                class="weight"
-                placeholder="Weight"
-            >
-
-            <input
-                class="reps"
-                placeholder="Reps"
-            >
-
-            <button
-                class="remove-set-btn"
-                type="button"
-            >
-            ×
-            </button>
-
-            `;
-
-            setsContainer
-            .appendChild(row);
-
-            initializeRemoveSetButtons();
-        };
-        document
-        .querySelectorAll(
-        '.removeExerciseBtn'
-        )
-        .forEach(btn=>{
-
-            btn.onclick=()=>{
-
-                btn
-                .closest(
-                '.exercise-card'
-                )
-                .remove();
-
-            };
-
-        });
-
-    });
-
-    initializeRemoveSetButtons();
-    initializeReplaceButtons();
-    initializeExerciseCollapse();
 }
 
 function markExerciseComplete(card){
@@ -1598,6 +1530,8 @@ document.getElementById(
     db.workouts.push(
         workout
     );
+    
+    db.settings
 
     save();
 
