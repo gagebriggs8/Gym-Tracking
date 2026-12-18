@@ -1530,7 +1530,7 @@ document.getElementById(
     db.workouts.push(
         workout
     );
-    
+
     db.settings
 
     save();
@@ -4593,6 +4593,8 @@ function initializeAccordions(){
 }
 
 
+
+
 document
 .getElementById(
 'versionDisplay'
@@ -4632,3 +4634,761 @@ renderAdaptiveTargets();
 runDiagnostics();
 initializeCollapsibles();
 initializeAccordions();
+
+/* =====================================================
+   FITNESS TRACKER VERSION 11.3
+   BALANCED TRAINING + CARDIO PLANNER
+   ===================================================== */
+
+(function () {
+
+    "use strict";
+
+    // ---------------------------------------------
+    // SETTINGS AND DATA
+    // ---------------------------------------------
+
+    db.cardioLogs ??= [];
+    db.settings ??= {};
+
+    db.settings.cardioWeeklyGoal ??= 150;
+    db.settings.coreWeeklyGoal ??= 2;
+
+    const CORE_ROTATIONS = [
+        ["Hanging Knee Raise", "Cable Crunch"],
+        ["Ab Wheel Rollout", "Pallof Press"],
+        ["Reverse Crunch", "Plank"]
+    ];
+
+    const CORE_NAMES = new Set(
+        CORE_ROTATIONS.flat()
+    );
+
+    const CARDIO_OPTIONS = {
+        "Brisk Walking": {
+            minutes: 30,
+            intensity: "moderate"
+        },
+        "Incline Treadmill": {
+            minutes: 20,
+            intensity: "moderate"
+        },
+        "Stationary Bike": {
+            minutes: 25,
+            intensity: "moderate"
+        },
+        "Elliptical": {
+            minutes: 25,
+            intensity: "moderate"
+        },
+        "Jogging": {
+            minutes: 15,
+            intensity: "vigorous"
+        },
+        "Swimming Laps": {
+            minutes: 20,
+            intensity: "vigorous"
+        }
+    };
+
+    const MUSCLES = [
+        "Chest",
+        "Back",
+        "Shoulders",
+        "Biceps",
+        "Triceps",
+        "Quads",
+        "Hamstrings",
+        "Calves",
+        "Core"
+    ];
+
+    // ---------------------------------------------
+    // DATE HELPERS
+    // Monday through Sunday
+    // ---------------------------------------------
+
+    function weekStart() {
+
+        const date = new Date();
+
+        date.setHours(0, 0, 0, 0);
+
+        const daysSinceMonday =
+            (date.getDay() + 6) % 7;
+
+        date.setDate(
+            date.getDate() - daysSinceMonday
+        );
+
+        return date;
+    }
+
+    function isThisWeek(dateValue) {
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+            return false;
+        }
+
+        const start = weekStart();
+
+        const end = new Date(start);
+
+        end.setDate(end.getDate() + 7);
+
+        return date >= start && date < end;
+    }
+
+    function weeklyWorkouts() {
+
+        return (db.workouts || []).filter(
+            workout => isThisWeek(workout.date)
+        );
+    }
+
+    // ---------------------------------------------
+    // CARDIO PROGRESS
+    // ---------------------------------------------
+
+    function cardioCompleted() {
+
+        return db.cardioLogs
+            .filter(log => isThisWeek(log.date))
+            .reduce((total, log) => {
+
+                const minutes = Number(log.minutes) || 0;
+
+                const multiplier =
+                    log.intensity === "vigorous" ? 2 : 1;
+
+                return total + minutes * multiplier;
+
+            }, 0);
+    }
+
+    function cardioRemaining() {
+
+        const goal = Number(
+            db.settings.cardioWeeklyGoal
+        ) || 150;
+
+        return Math.max(
+            0,
+            goal - cardioCompleted()
+        );
+    }
+
+    // ---------------------------------------------
+    // CORE PROGRESS
+    // ---------------------------------------------
+
+    function coreSessions() {
+
+        const dates = new Set();
+
+        weeklyWorkouts().forEach(workout => {
+
+            const hasCore = (workout.exercises || [])
+                .some(exercise =>
+                    CORE_NAMES.has(exercise.name)
+                );
+
+            if (hasCore) {
+
+                dates.add(
+                    new Date(workout.date).toDateString()
+                );
+
+            }
+        });
+
+        return dates.size;
+    }
+
+    // ---------------------------------------------
+    // RECOMMENDED CARDIO
+    // ---------------------------------------------
+
+    function recommendedCardio() {
+
+        const remaining = cardioRemaining();
+
+        if (remaining <= 0) {
+
+            return {
+                activity: "Weekly Goal Complete",
+                minutes: 0,
+                intensity: "moderate"
+            };
+        }
+
+        const split =
+            document.getElementById("workoutContainer")
+                ?.dataset.split ||
+            (typeof recommendWorkout === "function"
+                ? recommendWorkout()
+                : "Push");
+
+        let activity = "Brisk Walking";
+
+        if (split === "Push") {
+            activity = "Incline Treadmill";
+        }
+
+        if (split === "Pull") {
+            activity = "Stationary Bike";
+        }
+
+        if (split === "Legs") {
+            activity = "Brisk Walking";
+        }
+
+        const option = CARDIO_OPTIONS[activity];
+
+        return {
+            activity,
+            minutes: Math.min(
+                option.minutes,
+                remaining
+            ),
+            intensity: option.intensity
+        };
+    }
+
+    // ---------------------------------------------
+    // AUTOMATIC CORE EXERCISES
+    // ---------------------------------------------
+
+    function addRecommendedCore() {
+
+        const container =
+            document.getElementById("workoutContainer");
+
+        if (!container) return;
+
+        const split = container.dataset.split;
+
+        // Add core on Pull and Legs workouts.
+        if (!["Pull", "Legs"].includes(split)) {
+            return;
+        }
+
+        if (
+            coreSessions() >=
+            Number(db.settings.coreWeeklyGoal)
+        ) {
+            return;
+        }
+
+        const rotation =
+            CORE_ROTATIONS[
+                coreSessions() % CORE_ROTATIONS.length
+            ];
+
+        const existing = new Set(
+            [...container.querySelectorAll(
+                ".exercise-card h3"
+            )].map(element =>
+                element.textContent.trim()
+            )
+        );
+
+        rotation.forEach(exercise => {
+
+            if (
+                !existing.has(exercise) &&
+                typeof addExerciseCard === "function"
+            ) {
+
+                addExerciseCard(exercise);
+            }
+        });
+
+        // Core is only counted when the workout
+        // is actually saved.
+    }
+
+    // ---------------------------------------------
+    // MUSCLE COVERAGE
+    // ---------------------------------------------
+
+    function muscleCoverage() {
+
+        const result = {};
+
+        MUSCLES.forEach(muscle => {
+
+            result[muscle] = {
+                days: new Set(),
+                sets: 0
+            };
+        });
+
+        weeklyWorkouts().forEach(workout => {
+
+            const day =
+                new Date(workout.date).toDateString();
+
+            (workout.exercises || []).forEach(exercise => {
+
+                let muscles = [];
+
+                if (CORE_NAMES.has(exercise.name)) {
+
+                    muscles = ["Core"];
+
+                } else if (
+                    typeof exerciseMuscles !== "undefined" &&
+                    exerciseMuscles[exercise.name]
+                ) {
+
+                    muscles =
+                        exerciseMuscles[exercise.name];
+
+                } else if (
+                    typeof exerciseDatabase !== "undefined"
+                ) {
+
+                    for (const [muscle, names] of
+                        Object.entries(exerciseDatabase)) {
+
+                        if (names.includes(exercise.name)) {
+                            muscles = [muscle];
+                            break;
+                        }
+                    }
+                }
+
+                const sets = Array.isArray(exercise.sets)
+                    ? exercise.sets.filter(set =>
+                        Number(set.reps) > 0
+                    ).length
+                    : Number(exercise.reps) > 0 ? 1 : 0;
+
+                if (sets === 0) return;
+
+                muscles.forEach(muscle => {
+
+                    if (!result[muscle]) return;
+
+                    result[muscle].days.add(day);
+
+                    result[muscle].sets += sets;
+                });
+            });
+        });
+
+        return result;
+    }
+
+    // ---------------------------------------------
+    // BUILD UI
+    // ---------------------------------------------
+
+    function createUI() {
+
+        const dashboard =
+            document.getElementById("dashboard");
+
+        const workoutPage =
+            document.getElementById("workout");
+
+        if (
+            dashboard &&
+            !document.getElementById("balancedDashboard")
+        ) {
+
+            const section = document.createElement("section");
+
+            section.id = "balancedDashboard";
+
+            section.className = "balanced-section";
+
+            section.innerHTML = `
+                <h2>Balanced Training</h2>
+
+                <details class="balanced-card" open>
+                    <summary>Weekly Cardio Progress</summary>
+                    <div id="balancedCardioProgress"></div>
+                </details>
+
+                <details class="balanced-card">
+                    <summary>Core Training</summary>
+                    <div id="balancedCoreProgress"></div>
+                </details>
+
+                <details class="balanced-card">
+                    <summary>Weekly Muscle Coverage</summary>
+                    <div id="balancedMuscleCoverage"></div>
+                </details>
+            `;
+
+            dashboard.appendChild(section);
+        }
+
+        if (
+            workoutPage &&
+            !document.getElementById("balancedCardioLogger")
+        ) {
+
+            const section = document.createElement("section");
+
+            section.id = "balancedCardioLogger";
+
+            section.className = "balanced-section";
+
+            section.innerHTML = `
+                <details class="balanced-card">
+                    <summary>Cardio Planner & Log</summary>
+
+                    <div id="balancedCardioRecommendation"></div>
+
+                    <label for="balancedActivity">
+                        Cardio Activity
+                    </label>
+
+                    <select id="balancedActivity"></select>
+
+                    <label for="balancedMinutes">
+                        Minutes Completed
+                    </label>
+
+                    <input
+                        id="balancedMinutes"
+                        type="number"
+                        min="1"
+                        max="600"
+                        value="20"
+                    >
+
+                    <button
+                        id="balancedSaveCardio"
+                        type="button"
+                    >
+                        Log Cardio
+                    </button>
+
+                    <div id="balancedCardioHistory"></div>
+                </details>
+            `;
+
+            const saveButton =
+                document.getElementById("saveWorkout");
+
+            if (saveButton) {
+                workoutPage.insertBefore(
+                    section,
+                    saveButton
+                );
+            } else {
+                workoutPage.appendChild(section);
+            }
+
+            const select =
+                document.getElementById("balancedActivity");
+
+            Object.keys(CARDIO_OPTIONS).forEach(name => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = name;
+                option.textContent = name;
+
+                select.appendChild(option);
+            });
+
+            select.addEventListener("change", () => {
+
+                document.getElementById(
+                    "balancedMinutes"
+                ).value =
+                    CARDIO_OPTIONS[select.value].minutes;
+            });
+
+            document.getElementById(
+                "balancedSaveCardio"
+            ).addEventListener(
+                "click",
+                saveCardio
+            );
+        }
+    }
+
+    // ---------------------------------------------
+    // SAVE CARDIO
+    // ---------------------------------------------
+
+    function saveCardio() {
+
+        const activity =
+            document.getElementById(
+                "balancedActivity"
+            ).value;
+
+        const minutes = Number(
+            document.getElementById(
+                "balancedMinutes"
+            ).value
+        );
+
+        if (
+            !Number.isFinite(minutes) ||
+            minutes <= 0 ||
+            minutes > 600
+        ) {
+
+            alert(
+                "Enter a duration between 1 and 600 minutes."
+            );
+
+            return;
+        }
+
+        db.cardioLogs.push({
+            id: Date.now(),
+            date: new Date().toISOString(),
+            activity,
+            minutes,
+            intensity: CARDIO_OPTIONS[activity].intensity
+        });
+
+        save();
+
+        renderBalancedTraining();
+
+        alert("Cardio saved!");
+    }
+
+    // ---------------------------------------------
+    // RENDER DASHBOARD
+    // ---------------------------------------------
+
+    function renderBalancedTraining() {
+
+        const completed = cardioCompleted();
+
+        const goal = Number(
+            db.settings.cardioWeeklyGoal
+        ) || 150;
+
+        const percent = Math.min(
+            100,
+            Math.round((completed / goal) * 100)
+        );
+
+        const cardioPanel =
+            document.getElementById(
+                "balancedCardioProgress"
+            );
+
+        if (cardioPanel) {
+
+            cardioPanel.innerHTML = `
+                <p class="balanced-number">
+                    ${completed} / ${goal} min
+                </p>
+
+                <div class="balanced-progress">
+                    <div
+                        class="balanced-progress-fill"
+                        style="width:${percent}%"
+                    ></div>
+                </div>
+
+                <p>
+                    ${cardioRemaining()}
+                    moderate-equivalent minutes remaining
+                </p>
+
+                <small>
+                    Vigorous minutes count double.
+                </small>
+            `;
+        }
+
+        const corePanel =
+            document.getElementById(
+                "balancedCoreProgress"
+            );
+
+        if (corePanel) {
+
+            corePanel.innerHTML = `
+                <p class="balanced-number">
+                    ${coreSessions()} /
+                    ${db.settings.coreWeeklyGoal}
+                    sessions
+                </p>
+
+                <p>
+                    Core exercises are automatically added
+                    to eligible Pull and Legs workouts.
+                </p>
+            `;
+        }
+
+        const musclePanel =
+            document.getElementById(
+                "balancedMuscleCoverage"
+            );
+
+        if (musclePanel) {
+
+            const coverage = muscleCoverage();
+
+            musclePanel.innerHTML = "";
+
+            MUSCLES.forEach(muscle => {
+
+                const data = coverage[muscle];
+
+                const days = data.days.size;
+
+                const row = document.createElement("div");
+
+                row.className = "balanced-muscle-row";
+
+                const title = document.createElement("div");
+
+                title.className = "balanced-muscle-title";
+
+                const label = document.createElement("strong");
+                label.textContent = muscle;
+
+                const count = document.createElement("span");
+                count.textContent = `${days}/2 days`;
+
+                title.append(label, count);
+
+                const progress =
+                    document.createElement("div");
+
+                progress.className = "balanced-progress";
+
+                const fill =
+                    document.createElement("div");
+
+                fill.className =
+                    "balanced-progress-fill";
+
+                fill.style.width =
+                    `${Math.min(100, days * 50)}%`;
+
+                progress.appendChild(fill);
+
+                const sets = document.createElement("small");
+                sets.textContent =
+                    `${data.sets} sets logged`;
+
+                row.append(title, progress, sets);
+
+                musclePanel.appendChild(row);
+            });
+        }
+
+        const recommendation =
+            recommendedCardio();
+
+        const recommendationPanel =
+            document.getElementById(
+                "balancedCardioRecommendation"
+            );
+
+        if (recommendationPanel) {
+
+            recommendationPanel.innerHTML = `
+                <div class="balanced-recommendation">
+                    <strong>Recommended Cardio</strong>
+
+                    <h3>${recommendation.activity}</h3>
+
+                    <p>
+                        ${recommendation.minutes} minutes
+                    </p>
+
+                    <p>
+                        Intensity: ${recommendation.intensity}
+                    </p>
+                </div>
+            `;
+        }
+
+        const history =
+            document.getElementById(
+                "balancedCardioHistory"
+            );
+
+        if (history) {
+
+            history.innerHTML =
+                "<h4>Recent Cardio Sessions</h4>";
+
+            db.cardioLogs
+                .slice(-5)
+                .reverse()
+                .forEach(log => {
+
+                    const row =
+                        document.createElement("p");
+
+                    row.textContent =
+                        `${new Date(log.date).toLocaleDateString()} | ` +
+                        `${log.activity}: ${log.minutes} min`;
+
+                    history.appendChild(row);
+                });
+        }
+    }
+
+    // ---------------------------------------------
+    // CONNECT TO EXISTING WORKOUT GENERATOR
+    // ---------------------------------------------
+
+    const generateButton =
+        document.getElementById("generateWorkout");
+
+    if (generateButton) {
+
+        generateButton.addEventListener(
+            "click",
+            () => {
+
+                // Existing generator runs first.
+                // Then we add the optional core exercises.
+                addRecommendedCore();
+
+                renderBalancedTraining();
+            }
+        );
+    }
+
+    // ---------------------------------------------
+    // REFRESH AFTER SAVING A WORKOUT
+    // ---------------------------------------------
+
+    const saveWorkoutButton =
+        document.getElementById("saveWorkout");
+
+    if (saveWorkoutButton) {
+
+        saveWorkoutButton.addEventListener(
+            "click",
+            () => {
+
+                renderBalancedTraining();
+            }
+        );
+    }
+
+    // ---------------------------------------------
+    // INITIALIZE
+    // ---------------------------------------------
+
+    createUI();
+
+    renderBalancedTraining();
+
+})();

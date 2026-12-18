@@ -597,3 +597,122 @@ h4{
         font-size: 2rem;
     }
 }
+
+/* =====================================================
+   VERSION 11.3 - BALANCED TRAINING UI
+   ===================================================== */
+
+.balanced-section {
+    margin: 28px 0;
+    padding-bottom: 20px;
+}
+
+.balanced-section h2 {
+    margin-bottom: 18px;
+}
+
+.balanced-card {
+    background: var(--card, #fff);
+    color: var(--text, #111);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.balanced-card summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 6px 0;
+}
+
+.balanced-card[open] summary {
+    margin-bottom: 20px;
+}
+
+.balanced-number {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.balanced-progress {
+    width: 100%;
+    height: 12px;
+    background: #d1d5db;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.balanced-progress-fill {
+    height: 100%;
+    background: #16a34a;
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+
+.balanced-muscle-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #d1d5db;
+}
+
+.balanced-muscle-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.balanced-muscle-row small {
+    opacity: .75;
+}
+
+.balanced-recommendation {
+    background: rgba(37,99,235,.08);
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.balanced-recommendation h3 {
+    margin: 10px 0;
+}
+
+#balancedCardioLogger label {
+    display: block;
+    font-weight: 600;
+    margin-top: 14px;
+}
+
+#balancedCardioLogger input,
+#balancedCardioLogger select {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0 14px;
+}
+
+#balancedSaveCardio {
+    margin: 10px 0 20px;
+}
+
+#balancedCardioHistory {
+    border-top: 1px solid #d1d5db;
+    padding-top: 12px;
+}
+
+@media(max-width:650px) {
+
+    .balanced-card {
+        padding: 16px;
+    }
+
+    .balanced-number {
+        font-size: 1.4rem;
+    }
+
+    .balanced-section {
+        margin: 20px 0;
+    }
+}
