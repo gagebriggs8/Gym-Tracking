@@ -34,41 +34,7 @@ Reports</button>
 
 <section id="dashboard" class="page active">
 <h2>Today's Workout</h2>
-<div class="card">
 
-    <h3>Workout Timer</h3>
-
-    <div id="workoutTimerDisplay">
-        00:00
-    </div>
-
-    <button id="startWorkoutTimer">
-        Start Timer
-    </button>
-
-</div>
-
-<div class="card">
-
-    <h3>Rest Timer</h3>
-
-    <div id="restTimerDisplay">
-        00:00
-    </div>
-
-    <button id="startRest60">
-        60 Sec
-    </button>
-
-    <button id="startRest90">
-        90 Sec
-    </button>
-
-    <button id="startRest120">
-        120 Sec
-    </button>
-
-</div>
 <div id="recommendedWorkout"></div>
 <div class="card">
 
@@ -203,6 +169,61 @@ None
 </section>
 
 <section id="workout" class="page">
+<!-- WORKOUT AND REST TIMERS -->
+
+<div class="workout-timers">
+
+    <div class="card timer-card">
+
+        <h3>Workout Timer</h3>
+
+        <div
+            id="workoutTimerDisplay"
+            class="timer-display"
+        >
+            00:00
+        </div>
+
+        <button
+            id="startWorkoutTimer"
+            type="button"
+        >
+            Start Timer
+        </button>
+
+    </div>
+
+    <div class="card timer-card">
+
+        <h3>Rest Timer</h3>
+
+        <div
+            id="restTimerDisplay"
+            class="timer-display"
+        >
+            00:00
+        </div>
+
+        <div class="timer-buttons">
+
+            <button id="startRest60" type="button">
+                60 Sec
+            </button>
+
+            <button id="startRest90" type="button">
+                90 Sec
+            </button>
+
+            <button id="startRest120" type="button">
+                120 Sec
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
 <h2>Workout Generator</h2>
 <button id="generateWorkout">Generate Workout</button>
 <div id="workoutContainer"></div>
